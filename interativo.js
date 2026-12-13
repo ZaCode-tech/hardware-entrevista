@@ -1,3 +1,5 @@
+/* IIFE: script.js já declara const $/$$ no escopo global; sem isto este arquivo inteiro morre com SyntaxError */
+(()=>{
 'use strict';
 /* ===== Simulador de montagem ===== */
 const PARTS=[
@@ -327,3 +329,4 @@ function pickId(dot){
 }
 $('#idReset').addEventListener('click',renderIdentify);
 renderIdentify();
+})();
