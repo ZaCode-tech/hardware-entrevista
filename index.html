@@ -12,13 +12,14 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="interativo.css?v=2">
 <link rel="stylesheet" href="professor.css?v=2">
+<link rel="stylesheet" href="realista.css?v=1">
 </head>
 <body>
 <div class="progress-bar" id="readProgress"></div>
 <header class="topbar">
   <a class="brand" href="#top"><span class="brand-mark">⌁</span><span>HARDWARE<b>NA PRÁTICA</b></span></a>
   <nav class="nav">
-    <a href="#professor">Professor</a><a href="#interativo">Montar PC</a><a href="#missoes">Missões</a><a href="#modulos">Módulos</a><a href="#quiz">Quiz</a><a href="#entrevista">Entrevista</a><a href="#checklists">Diagnóstico</a><a href="#tabelas">Tabelas</a>
+    <a href="#professor">Professor</a><a href="#realista">Montagem real</a><a href="#interativo">Montar PC</a><a href="#missoes">Missões</a><a href="#modulos">Módulos</a><a href="#quiz">Quiz</a><a href="#entrevista">Entrevista</a><a href="#checklists">Diagnóstico</a><a href="#tabelas">Tabelas</a>
   </nav>
   <button class="theme-btn" id="themeBtn" aria-label="Alternar modo claro e escuro"><span id="themeIcon">☀</span></button>
 </header>
@@ -67,6 +68,26 @@
     <p class="result-count" id="resultCount"></p>
     <div class="grid" id="cards"></div>
     <p class="empty" id="empty" hidden>Nada encontrado. Tente outro termo ou limpe os filtros.</p>
+  </section>
+
+  <section class="section alt" id="realista">
+    <div class="section-head reveal"><p class="eyebrow">SIMULADOR FOTORREALISTA · NANO BANANA</p>
+    <h2>Arraste a peça real até o conector real</h2>
+    <p>Peças fotorrealistas sobre o gabinete e a placa de verdade: arraste com o dedo ou mouse, encaixe no ponto pulsante e depois puxe cada cabo até o conector certo. Toque num ponto para ver o nome do conector.</p></div>
+    <div class="real-wrap">
+      <div class="real-top"><div class="real-seg"><button id="realAmd" class="active">AMD AM5</button><button id="realIntel">Intel LGA1700</button></div>
+      <button class="btn ghost" id="realZoom">🔍 Lupa</button><button class="btn ghost" id="realReset">Desmontar ↺</button>
+      <span class="real-score" id="realScore"></span></div>
+      <div class="real-bar"><span id="realBar"></span></div>
+      <div class="real-stage" id="realStage"><div class="real-inner" id="realInner">
+        <img class="real-case" src="img/gabinete-real.jpg" alt="Gabinete aberto">
+        <img class="real-board" id="realBoard" src="img/placa-mae-real.png" alt="Placa-mãe">
+        <svg class="real-cables" id="realCables" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+      </div></div>
+      <div class="real-tray" id="realTray" aria-label="Peças reais para instalar"></div>
+      <div class="real-feed" id="realFeed"><b>Comece pela placa-mãe.</b> Arraste a foto da placa até a bandeja do gabinete, conferindo os espaçadores.</div>
+      <div class="real-medal" id="realMedal"></div>
+    </div>
   </section>
 
   <section class="section" id="interativo">
@@ -439,5 +460,6 @@
 <script src="script.js"></script>
 <script src="interativo.js?v=2"></script>
 <script src="professor.js?v=2"></script>
+<script src="realista.js?v=1"></script>
 </body>
 </html>
