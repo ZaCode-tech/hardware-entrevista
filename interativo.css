@@ -1,0 +1,69 @@
+/* ===== Atividades interativas de instalação ===== */
+.sim-wrap{display:grid;gap:1rem}
+.sim-top{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{background:transparent;color:var(--muted);border:0;padding:.55rem 1rem;font-weight:700;cursor:pointer;font-family:inherit}
+.seg button.active{background:linear-gradient(90deg,var(--cyan),#0ea5e9);color:#04121f}
+html[data-theme="light"] .seg button.active{color:#fff}
+.sim-score{margin-left:auto;font-family:"JetBrains Mono",monospace;font-size:.85rem;color:var(--amber)}
+.scene-box{position:relative;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:radial-gradient(900px 500px at 20% 0%,#12314d 0%,#070b12 60%);box-shadow:var(--shadow)}
+.scene-box svg{display:block;width:100%;height:auto;touch-action:manipulation}
+.zone{cursor:pointer}
+.zone .zone-hit{fill:rgba(34,211,238,.06);stroke:rgba(34,211,238,.55);stroke-width:1.6;stroke-dasharray:6 5;rx:8;transition:.2s}
+.zone:hover .zone-hit,.zone.hot .zone-hit{fill:rgba(34,211,238,.22);stroke:#22d3ee;stroke-width:2.6}
+.zone.done{cursor:default}
+.zone.done .zone-hit{stroke:rgba(52,211,153,.0);fill:transparent;stroke-dasharray:none}
+.zone .zone-label{fill:#bfe9ff;font:700 11px "JetBrains Mono",monospace;paint-order:stroke;stroke:rgba(0,0,0,.75);stroke-width:3px;pointer-events:none}
+.zone.done .zone-label{fill:#6ee7b7}
+.placed-art{opacity:0;transform:scale(.92);transform-origin:center;transform-box:fill-box;transition:.45s cubic-bezier(.2,1.6,.4,1);pointer-events:none}
+.zone.done .placed-art{opacity:1;transform:scale(1)}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.shaking{animation:shake .45s}
+@keyframes fanSpin{to{transform:rotate(360deg)}}
+.fan-blades{transform-origin:center;transform-box:fill-box;animation:fanSpin 2.6s linear infinite}
+@keyframes glowPulse{0%,100%{opacity:.35}50%{opacity:1}}
+.rgb{animation:glowPulse 2.2s ease-in-out infinite}
+.tray{display:flex;flex-wrap:wrap;gap:.55rem}
+.part{position:relative;display:flex;align-items:center;gap:.5rem;padding:.55rem .8rem;border-radius:14px;border:1px solid var(--line);background:linear-gradient(160deg,var(--card2),var(--card));color:var(--text);font-weight:700;font-size:.86rem;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;transition:.2s}
+.part:hover{border-color:var(--cyan);transform:translateY(-2px)}
+.part.selected{border-color:var(--amber);box-shadow:0 0 0 2px color-mix(in srgb,var(--amber) 55%,transparent),0 10px 26px rgba(0,0,0,.35)}
+.part.used{opacity:.38;cursor:default;transform:none}
+.part.used::after{content:"✓ instalado";color:var(--green);font-size:.72rem;font-family:"JetBrains Mono",monospace}
+.part .p-ico{font-size:1.05rem}
+.drag-ghost{position:fixed;z-index:90;pointer-events:none;padding:.55rem .8rem;border-radius:14px;background:linear-gradient(160deg,#164e63,#0b1220);color:#e0f2fe;border:1px solid #22d3ee;font-weight:700;font-size:.86rem;box-shadow:0 18px 40px rgba(0,0,0,.55);transform:translate(-50%,-130%) rotate(-2deg)}
+.sim-feed{min-height:3.2rem;border:1px solid var(--line);border-left:4px solid var(--cyan);border-radius:14px;padding:.8rem 1rem;background:var(--card);color:var(--muted);line-height:1.55}
+.sim-feed b{color:var(--text)}
+.sim-feed.ok{border-left-color:var(--green)}
+.sim-feed.err{border-left-color:var(--red)}
+.progress-line{height:10px;border-radius:99px;background:var(--bg2);border:1px solid var(--line);overflow:hidden}
+.progress-line span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--green),var(--amber));transition:width .5s}
+.missions{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem}
+.mission{border:1px solid var(--line);border-radius:18px;padding:1.1rem;background:linear-gradient(165deg,var(--card2),var(--card));display:flex;flex-direction:column;gap:.55rem}
+.mission h3{font-size:1.05rem}
+.mission p{margin:0;font-size:.9rem;flex:1}
+.mission .medal{font-family:"JetBrains Mono",monospace;font-size:.78rem;color:var(--amber)}
+.mission button{align-self:flex-start}
+.mission-stage{border:1px solid var(--line);border-radius:20px;padding:1.2rem;background:var(--card);margin-top:1rem}
+.mission-stage h3{margin-bottom:.4rem}
+.step-dots{display:flex;gap:.35rem;flex-wrap:wrap;margin:.7rem 0}
+.step-dots i{width:26px;height:8px;border-radius:99px;background:var(--bg2);border:1px solid var(--line)}
+.step-dots i.done{background:var(--green)}
+.step-dots i.now{background:var(--amber)}
+.choice-grid{display:grid;gap:.6rem;margin-top:.8rem}
+.choice{text-align:left;padding:.85rem 1rem;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--text);font:inherit;font-weight:600;cursor:pointer;transition:.2s}
+.choice:hover{border-color:var(--cyan);transform:translateX(4px)}
+.choice.right{border-color:var(--green);background:color-mix(in srgb,var(--green) 16%,var(--card2))}
+.choice.wrong{border-color:var(--red);background:color-mix(in srgb,var(--red) 14%,var(--card2))}
+.match-grid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem 2.2rem;margin-top:1rem}
+.match-col{display:grid;gap:.6rem;align-content:start}
+.match-item{padding:.8rem .9rem;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--text);font:inherit;font-weight:700;cursor:pointer;text-align:left;transition:.2s}
+.match-item.sel{border-color:var(--amber);box-shadow:0 0 0 2px color-mix(in srgb,var(--amber) 50%,transparent)}
+.match-item.done{border-color:var(--green);opacity:.55;cursor:default}
+.identify-box{position:relative}
+.hot-dot{cursor:pointer}
+.hot-dot circle{fill:rgba(251,191,36,.18);stroke:#fbbf24;stroke-width:2;transition:.2s}
+.hot-dot:hover circle{fill:rgba(251,191,36,.45)}
+.hot-dot.found circle{fill:rgba(52,211,153,.5);stroke:#34d399}
+.hot-dot text{fill:#fff;font:700 12px "JetBrains Mono",monospace;pointer-events:none}
+@media(max-width:640px){.match-grid{gap:.6rem}.part{font-size:.8rem;padding:.5rem .65rem}.sim-score{margin-left:0}}
+@media(prefers-reduced-motion:reduce){.fan-blades,.rgb,.shaking{animation:none}.placed-art,.part,.choice{transition:none}}

@@ -1,0 +1,329 @@
+'use strict';
+/* ===== Simulador de montagem ===== */
+const PARTS=[
+{id:'mobo',icon:'▦',name:'Placa-mãe ATX',zone:'mobo',req:[],ok:'Placa-mãe parafusada nos espaçadores, alinhada com o espelho traseiro (I/O shield). Nunca parafuse direto na chapa: espaçador faltando ou sobrando fecha curto.'},
+{id:'cpu-amd',icon:'▣',name:'CPU AMD Ryzen',zone:'cpu',req:['mobo'],plat:'amd',ok:'Ryzen encaixado no AM5 alinhando o triângulo dourado, sem forçar. AM5 é LGA: os pinos ficam no socket da placa, não no processador.'},
+{id:'cpu-intel',icon:'▣',name:'CPU Intel Core',zone:'cpu',req:['mobo'],plat:'intel',ok:'Core encaixado no LGA1700 pelo entalhe lateral e travado pela alavanca. Intel é LGA: pinos no socket, contatos lisos na CPU.'},
+{id:'cooler',icon:'✿',name:'Cooler + pasta térmica',zone:'cooler',req:['cpu'],ok:'Pasta térmica do tamanho de uma ervilha, cooler apertado em X (cruzado) e cabo no CPU_FAN. Apertar um lado só entorta a base e piora o contato.'},
+{id:'ram',icon:'▤',name:'RAM 2×16GB',zone:'ram',req:['mobo'],ok:'Pentes nos slots A2 e B2 (2º e 4º) para dual channel, com o clique das travas dos dois lados. A1+B1 ou slots vizinhos derrubam desempenho/estabilidade.'},
+{id:'gpu',icon:'▧',name:'Placa de vídeo',zone:'gpu',req:['mobo'],ok:'GPU no PCIe x16 principal (o de cima, ligado direto à CPU), trava do slot fechada e parafusada no gabinete. Slot de baixo pode rodar x4 pelo chipset.'},
+{id:'nvme',icon:'◎',name:'SSD NVMe M.2',zone:'nvme',req:['mobo'],ok:'NVMe inclinado a 30°, encaixado até o fim e preso com o parafuso/espaçador M.2. Sem parafuso ele levanta e some da BIOS.'},
+{id:'ssd',icon:'▭',name:'SSD SATA 2,5"',zone:'ssd',req:[],ok:'SSD na baia 2,5" parafusado. SSD não tem parte móvel, mas solto ele força os cabos SATA e pode desconectar.'},
+{id:'hd',icon:'◉',name:'HD 3,5" 1TB',zone:'hd',req:[],ok:'HD na baia 3,5" com os 4 parafusos. HD mecânico vibra: parafuso faltando vira ruído e desgaste do disco.'},
+{id:'psu',icon:'ϟ',name:'Fonte 650W',zone:'psu',req:[],ok:'Fonte com a ventoinha virada para a grade do gabinete (respira ar de fora) e parafusada atrás. Fonte modular: só conecte os cabos que vai usar.'},
+{id:'c24',icon:'⌁',name:'Cabo 24 pinos',zone:'c24',req:['mobo','psu'],ok:'24 pinos até o clique da trava. É a alimentação principal da placa-mãe: mal encaixado é causa clássica de “não liga / desliga sozinho”.'},
+{id:'eps',icon:'⌁',name:'Cabo EPS 8 pinos CPU',zone:'eps',req:['mobo','psu'],ok:'EPS 4+4 no topo da placa, perto do socket. Sem ele a placa acende LED mas não dá POST. Não confunda com PCIe 6+2: o encaixe é diferente.'},
+{id:'pciep',icon:'⌁',name:'Cabo PCIe 8 pinos GPU',zone:'pciep',req:['gpu','psu'],ok:'PCIe 6+2 na placa de vídeo até o clique. GPU forte sem esse cabo: tela preta ou aviso “conecte a energia”. Use cabos separados em GPU de alto consumo.'},
+{id:'satadata',icon:'⌁',name:'Cabo SATA dados',zone:'satadata',req:['mobo','ssd'],ok:'SATA dados da placa-mãe (porta SATA_1) até o SSD/HD, conector em L sem forçar. Cabo de dados não leva energia.'},
+{id:'satapower',icon:'⌁',name:'Cabo SATA energia',zone:'satapower',req:['psu','ssd'],ok:'SATA energia da fonte até o SSD/HD. Drive com dados mas sem energia não aparece na BIOS — confira os dois cabos.'},
+{id:'fans',icon:'✿',name:'Fans frontais 3×120mm',zone:'fans',req:['mobo'],ok:'Fans frontais soprando para dentro (seta do fluxo apontando para o gabinete) e cabos nos CHA_FAN 4 pinos PWM. Frente entra ar frio, trás/topo sai ar quente.'},
+{id:'frontpanel',icon:'⌁',name:'Front panel (power/LED)',zone:'frontpanel',req:['mobo'],ok:'Power SW, Reset SW, Power LED e HDD LED nos pinos certos do manual. LED invertido só não acende; Power SW invertido funciona igual (é só um botão).'}
+];
+const WRONG={
+cpu:'CPU só entra no socket, alinhada pela marca. Forçar processador entorta pino do socket e mata a placa.',
+cooler:'Cooler vai sobre a CPU já instalada, com pasta térmica. Antes da CPU ele só atrapalha o acesso ao socket.',
+ram:'RAM vai nos slots DIMM longos ao lado do socket. Em outro lugar não encaixa — e o entalhe impede inverter.',
+gpu:'Placa de vídeo vai no slot PCIe x16 longo. Nos slots curtos x1 ela nem entra direito e perde desempenho.',
+nvme:'NVMe vai no slot M.2 (conector curto e achatado). Não é SATA: não usa cabo nenhum.',
+ssd:'SSD SATA 2,5" vai na baia de drives e depois recebe dois cabos: dados e energia.',
+hd:'HD 3,5" vai na baia maior de drives, parafusado dos dois lados quando possível.',
+psu:'Fonte vai na parte de baixo/traseira do gabinete, com a grade para fora. Fonte solta dentro do PC é risco de curto.',
+mobo:'A placa-mãe é a base: ocupa a parede do gabinete sobre os espaçadores. Todo o resto encaixa nela ou ao redor.',
+fans:'Fan frontal vai na frente do gabinete soprando para dentro. Fan virado ao contrário bagunça o fluxo de ar.',
+c24:'O 24 pinos é o conector mais largo da placa, na borda direita. Não entra em nenhum outro lugar.',
+eps:'EPS 8 pinos fica no topo da placa, perto da CPU. É diferente do PCIe da placa de vídeo.',
+pciep:'O cabo PCIe de energia vai na placa de vídeo, não na placa-mãe.',
+satadata:'SATA dados liga a porta SATA da placa ao drive. É o cabo fino, sem energia.',
+satapower:'SATA energia sai da fonte e alimenta o drive. Sem ele o SSD/HD nem gira nem aparece.',
+frontpanel:'Front panel é o conjuntinho de pinos no canto inferior da placa: power, reset e LEDs do gabinete.'
+};
+const NEED={mobo:'a placa-mãe instalada',cpu:'a CPU instalada antes',gpu:'a placa de vídeo instalada',psu:'a fonte instalada',ssd:'um drive SATA instalado'};
+let platform='amd',installed=new Set(),errors=0,selected=null;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const tray=$('#tray'),feed=$('#simFeed');
+function partById(id){return PARTS.find(p=>p.id===id)}
+function renderTray(){
+  tray.innerHTML=PARTS.map(p=>{
+    const used=installed.has(p.id)||(p.plat&&installed.has('cpu'));
+    return `<button class="part ${used?'used':''} ${selected===p.id?'selected':''}" data-part="${p.id}" ${used?'disabled':''}><span class="p-ico">${p.icon}</span>${p.name}</button>`;
+  }).join('');
+  $$('.part').forEach(el=>{
+    el.addEventListener('click',()=>{if(el.dataset.dragged)return;selectPart(el.dataset.part)});
+    el.addEventListener('pointerdown',e=>startDrag(e,el.dataset.part));
+  });
+}
+function selectPart(id){selected=selected===id?null:id;renderTray();
+  if(selected)showFeed(`<b>${partById(id).name} na mão.</b> Agora toque no lugar certo do gabinete.`,'');}
+function showFeed(html,cls){feed.innerHTML=html;feed.className='sim-feed '+cls}
+function updateScore(){
+  const n=installed.size,total=16;
+  $('#simScore').textContent=`${n}/${total} instalados · ${errors} erro${errors===1?'':'s'}`;
+  $('#simBar').style.width=(n/total*100)+'%';
+  if(n===total){
+    const medal=errors===0?'🥇 Montagem perfeita, zero erros — nível técnico sênior!':errors<=3?'🥈 PC montado com poucos tropeços.':'🥉 PC montado! Repita para baixar os erros.';
+    showFeed(`<b>PC montado do zero e pronto para o primeiro boot!</b> ${medal} Antes de ligar: confira 24 pinos, EPS, PCIe da GPU, RAM travada e front panel. Primeiro boot sem vídeo? Vá à missão de diagnóstico.`,'ok');
+    try{localStorage.setItem('hw-sim-done',JSON.stringify({errors,at:Date.now()}))}catch(e){}
+  }
+}
+function tryInstall(partId,zoneId){
+  const p=partById(partId);if(!p)return;
+  const zoneEl=document.querySelector(`.zone[data-zone="${zoneId}"]`);
+  const fail=msg=>{errors++;updateScore();showFeed(msg,'err');
+    if(zoneEl){zoneEl.classList.remove('shaking');void zoneEl.getBoundingClientRect();zoneEl.classList.add('shaking')}};
+  if(p.plat&&p.plat!==platform)return fail(`<b>Plataforma errada!</b> Você está montando ${platform==='amd'?'AMD AM5':'Intel LGA1700'} e pegou uma CPU ${p.plat==='amd'?'AMD':'Intel'}. Socket e processador precisam ser da mesma plataforma — AM5 não aceita Intel e vice-versa. Troque a plataforma no topo ou pegue a CPU certa.`);
+  if(p.zone!==zoneId)return fail(`<b>Lugar errado.</b> ${WRONG[p.zone]||''}`);
+  const missing=p.req.filter(r=>!installed.has(r));
+  if(missing.length)return fail(`<b>Ordem errada.</b> Antes de instalar ${p.name.toLowerCase()}, precisa de ${missing.map(m=>NEED[m]||m).join(' e ')}. Na bancada, ordem evita retrabalho e peça forçada.`);
+  installed.add(p.plat?'cpu':p.id);
+  if(zoneEl)zoneEl.classList.add('done');
+  if(p.id==='cooler'){document.querySelector('.zone[data-zone="cpu"] .placed-art').style.opacity='0'}
+  if(p.plat){$('#cpuLabel').textContent=platform==='amd'?'RYZEN':'INTEL CORE';}
+  selected=null;renderTray();updateScore();
+  showFeed(`<b>✓ ${p.name} instalado.</b> ${p.ok}`,'ok');
+}
+$$('.zone').forEach(z=>{
+  z.addEventListener('click',()=>{if(selected)tryInstall(selected,z.dataset.zone)});
+});
+/* arrastar com mouse e toque */
+let drag=null;
+function startDrag(e,partId){
+  const el=e.currentTarget;const sx=e.clientX,sy=e.clientY;let moved=false,ghost=null;
+  const move=ev=>{
+    if(!moved&&Math.hypot(ev.clientX-sx,ev.clientY-sy)<8)return;
+    moved=true;el.dataset.dragged='1';
+    if(!ghost){ghost=document.createElement('div');ghost.className='drag-ghost';ghost.textContent=partById(partId).icon+' '+partById(partId).name;document.body.appendChild(ghost)}
+    ghost.style.left=ev.clientX+'px';ghost.style.top=ev.clientY+'px';
+    $$('.zone').forEach(z=>z.classList.remove('hot'));
+    const t=document.elementFromPoint(ev.clientX,ev.clientY);
+    const zone=t&&t.closest?t.closest('.zone'):null;
+    if(zone)zone.classList.add('hot');
+  };
+  const up=ev=>{
+    document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up);
+    if(ghost)ghost.remove();
+    $$('.zone').forEach(z=>z.classList.remove('hot'));
+    if(moved){
+      const t=document.elementFromPoint(ev.clientX,ev.clientY);
+      const zone=t&&t.closest?t.closest('.zone'):null;
+      if(zone)tryInstall(partId,zone.dataset.zone);
+      setTimeout(()=>delete el.dataset.dragged,50);
+    }
+  };
+  document.addEventListener('pointermove',move);document.addEventListener('pointerup',up);
+}
+function resetSim(){
+  installed=new Set();errors=0;selected=null;
+  $$('.zone').forEach(z=>z.classList.remove('done'));
+  document.querySelector('.zone[data-zone="cpu"] .placed-art').style.opacity='';
+  renderTray();updateScore();
+  showFeed('<b>Comece pela placa-mãe.</b> Confira os espaçadores do gabinete antes de parafusar — espaçador no lugar errado fecha curto atrás da placa.','');
+}
+$('#simReset').addEventListener('click',resetSim);
+function setPlatform(pl){
+  platform=pl;
+  $('#platAmd').classList.toggle('active',pl==='amd');
+  $('#platIntel').classList.toggle('active',pl==='intel');
+  $('#socketLabel').textContent=pl==='amd'?'SOCKET AM5':'SOCKET LGA1700';
+  resetSim();
+  showFeed(pl==='amd'?'<b>Plataforma AMD AM5.</b> Ryzen série 7000/9000, DDR5, pinos no socket. Pegue a CPU AMD.':'<b>Plataforma Intel LGA1700.</b> Core 12ª–14ª geração, DDR4 ou DDR5 conforme a placa, pinos no socket. Pegue a CPU Intel.','');
+}
+$('#platAmd').addEventListener('click',()=>setPlatform('amd'));
+$('#platIntel').addEventListener('click',()=>setPlatform('intel'));
+/* socket por cima do cooler para o clique acertar a CPU; arte da CPU some sob o cooler */
+document.querySelector('#scene').appendChild(document.querySelector('.zone[data-zone="cpu"]'));
+renderTray();updateScore();
+
+/* ===== Missões guiadas ===== */
+/* [pergunta, certa, errada1, errada2, explicação] */
+const MISSIONS=[
+{id:'zero',icon:'⬢',title:'Montar PC do zero',desc:'A sequência completa, da bancada ao primeiro boot.',steps:[
+['Primeiro passo antes de tocar nas peças?','Pulseira antiestática e fonte desligada da tomada','Ligar a fonte para testar','Parafusar a placa direto na chapa','ESD queima componente sem deixar marca. Descarregue a estática e trabalhe sem energia.'],
+['Onde a placa-mãe é parafusada?','Sobre os espaçadores, alinhada ao I/O shield','Direto na chapa do gabinete','Sobre a cobertura da fonte','Espaçador evita curto atrás da placa. Confira se cada furo tem um espaçador — nem a mais, nem a menos.'],
+['Ordem certa ao redor do socket?','CPU → pasta térmica → cooler → cabo CPU_FAN','Cooler → CPU por baixo','Pasta depois do cooler apertado','Cooler sem CPU não faz sentido, e pasta vai entre CPU e base do cooler, antes de apertar em X.'],
+['RAM 2 pentes em placa de 4 slots?','Slots A2 e B2 (2º e 4º)','Slots vizinhos A1 e A2','Qualquer um, tanto faz','A2+B2 é o dual channel recomendado pelos fabricantes e o mais estável para o primeiro boot.'],
+['Cabos de energia obrigatórios?','24 pinos + EPS da CPU (+ PCIe se a GPU pedir)','Só o 24 pinos','Só o EPS','Sem EPS a placa não dá POST; sem 24 pinos nem acende. GPU forte exige o PCIe dela.'],
+['Antes do primeiro boot, conferir?','Front panel, travas da RAM/GPU e cabos até o clique','Fechar o gabinete e torcer','Atualizar a BIOS primeiro','Conferência visual de 1 minuto evita abrir tudo de novo. Gabinete só fecha depois que der vídeo.']]},
+{id:'gpu',icon:'▧',title:'Trocar placa de vídeo',desc:'Remover a antiga e instalar a nova sem quebrar a trava.',steps:[
+['Antes de remover a GPU antiga?','Desinstalar driver com DDU (troca de marca) e desligar da tomada','Arrancar com o PC ligado','Formatar o Windows','Troca NVIDIA↔AMD pede limpeza de driver. E nunca mexa com energia ligada.'],
+['Como soltar a GPU do slot?','Tirar parafuso do gabinete, apertar a trava do PCIe e puxar reto','Puxar com força de um lado só','Girar a placa para sair','A trava do slot x16 segura a placa; forçar quebra trava e conector.'],
+['GPU nova vai em qual slot?','PCIe x16 principal, o mais perto da CPU','Slot x1 curto','Slot de baixo sempre','O x16 de cima liga direto na CPU com 16 linhas. O de baixo costuma ser x4 pelo chipset.'],
+['Energia da GPU nova?','Cabo PCIe 6+2 da fonte até o clique','Cabo EPS da CPU','Nenhum, o slot basta sempre','EPS e PCIe têm encaixes diferentes. GPU sem cabo de energia dá tela preta ou aviso na tela.'],
+['Depois de instalar?','Driver oficial mais recente e teste de temperatura','Deixar o driver genérico do Windows','Overclock imediato','Driver oficial libera desempenho e correções. Teste com jogo/benchmark observando temperatura.']]},
+{id:'nvme',icon:'◎',title:'Instalar SSD NVMe',desc:'M.2 sem cabo, com parafuso e reconhecido na BIOS.',steps:[
+['NVMe usa qual conector?','Slot M.2 da placa-mãe, sem cabo','Cabo SATA','Slot PCIe x1','M.2 é conexão direta na placa. NVMe usa linhas PCIe; SSD M.2 SATA é outro protocolo — confira a compatibilidade.'],
+['Ângulo de encaixe?','Inclinado a ~30°, empurrar até o fim e abaixar','Reto, forçando para baixo','De cabeça para baixo','O conector M.2 encaixa inclinado. Forçar reto danifica os contatos dourados.'],
+['Como ele fica preso?','Parafuso/espaçador M.2 na ponta','Fita isolante','Só o encaixe segura','Sem parafuso o SSD levanta, perde contato e some da BIOS intermitente.'],
+['Não apareceu na BIOS. Primeiro suspeito?','Encaixe/parafuso e slot desativado por compartilhar linhas SATA','SSD queimado com certeza','Falta de cabo de energia','Algumas placas desativam portas SATA ao usar M.2. Confira o manual e reencaixe antes de condenar a peça.'],
+['Para virar disco do Windows?','Inicializar GPT e instalar/ clonar o sistema','Nada, já vem pronto','Formatar em FAT32','Disco novo precisa inicializar (GPT para UEFI) e particionar antes de aparecer no Explorer.']]},
+{id:'sata',icon:'▭',title:'Instalar SSD/HD SATA',desc:'Baia, dois cabos e reconhecimento no sistema.',steps:[
+['Quantos cabos um drive SATA usa?','Dois: dados (placa) e energia (fonte)','Um só','Três','Dados fino até a placa-mãe; energia larga vindo da fonte. Faltando um, o drive não aparece.'],
+['SSD 2,5" e HD 3,5" vão onde?','Baias do tamanho certo, parafusados','Soltos no fundo do gabinete','Em cima da fonte','Drive solto força cabo e, no HD, vibração sem parafuso desgasta o disco.'],
+['Porta SATA da placa: qual usar?','SATA_1 primeiro, conferindo o manual','A última sempre','Qualquer uma sem olhar','Algumas portas desligam quando há NVMe instalado. O manual mostra o mapa.'],
+['Drive novo não aparece no Explorer?','Gerenciamento de Disco: inicializar e criar volume','Trocar o cabo de energia','Reinstalar o Windows','Disco sem partição não ganha letra. Inicialize em GPT e formate NTFS.'],
+['HD fazendo clique repetido?','Backup imediato e troca do disco','Desfragmentar resolve','Bater de leve nele','Clique da morte é falha mecânica. Salve os dados antes de qualquer teste longo.']]},
+{id:'fonte',icon:'ϟ',title:'Trocar fonte e cabos',desc:'Dimensionar, conectar e não misturar cabo modular.',steps:[
+['Como escolher a potência?','Somar consumo de CPU+GPU com folga de 30–40% e 80 Plus','A mais barata que couber','Sempre 1000W','Fonte subdimensionada desliga em carga; folga dá eficiência e vida útil. Qualidade importa mais que número grande.'],
+['Posição da ventoinha da fonte?','Virada para a grade do gabinete, respirando de fora','Virada para dentro sempre','Tanto faz','Com grade embaixo, fan para baixo pega ar frio de fora e não rouba ar da GPU.'],
+['Cabo modular de outra fonte pode usar?','Não: pinagem muda entre modelos e queima peças','Sim, conector igual é igual','Só o de 24 pinos','Esse é um erro clássico e caro: o lado da fonte não é padronizado. Use só os cabos da própria fonte.'],
+['Cabos mínimos para ligar?','24 pinos + EPS CPU (+ PCIe/SATA conforme o PC)','Só 24 pinos','Todos os cabos da caixa','Conecte o necessário; cabo sobrando é fluxo de ar pior e bagunça.'],
+['PC desliga jogando, fonte nova resolve?','Testar: temperatura, driver e outra fonte conhecida antes de condenar','Trocar direto sem testar','Aumentar o overclock','Desligamento em carga pode ser fonte, temperatura ou VRM. Método: um teste por vez.']]},
+{id:'fans',icon:'✿',title:'Fans e fluxo de ar',desc:'Ar frio entra, ar quente sai, sem virar forno.',steps:[
+['Sentido certo dos fans frontais?','Soprando para dentro do gabinete','Soprando para fora','Um para cada lado','Frente entra ar frio; trás e topo expelem o quente. A seta na lateral do fan mostra o fluxo.'],
+['Onde ligar o cabo do fan?','CHA_FAN/SYS_FAN 4 pinos PWM da placa','Direto no 24 pinos','No conector da GPU','PWM 4 pinos controla velocidade pela temperatura. CPU_FAN é só para o cooler do processador.'],
+['Pressão positiva é o quê?','Mais ar entrando (com filtro) que saindo','Gabinete pressurizado de verdade','Todos os fans no máximo','Leve pressão positiva reduz poeira entrando pelas frestas sem filtro.'],
+['Fan fazendo barulho de rolamento?','Verificar parafuso solto/cabo encostando e trocar se persistir','Óleo de cozinha no eixo','Desligar todos os fans','Cabo encostando na pá é o suspeito nº 1. Rolamento gasto não tem conserto confiável.'],
+['Temperatura alta mesmo com fans?','Conferir sentido, poeira nos filtros e pasta térmica','Adicionar fan soprando contra os outros','Abrir a tampa para sempre','Fluxo bagunçado anula fan extra. Limpeza e sentido certo vêm antes de comprar mais.']]},
+{id:'ram',icon:'▤',title:'RAM dual channel e XMP',desc:'Slots certos, clique e perfil de memória.',steps:[
+['2 pentes em 4 slots: onde?','A2 e B2','A1 e A2 vizinhos','B1 e B2','A2+B2 ativa dual channel com melhor sinal. O manual confirma o par recomendado.'],
+['Como saber que encaixou?','Clique das travas e pente nivelado','Empurrar até entortar','Só um lado travado basta','Pente mal encaixado é a causa nº 1 de “liga sem vídeo” após upgrade.'],
+['RAM nova roda abaixo da velocidade da caixa?','Ativar XMP/EXPO na BIOS','É defeito sempre','Trocar de slot resolve a velocidade','Sem XMP/EXPO a memória roda no padrão JEDEC. Ative o perfil e teste estabilidade.'],
+['Misturar pentes diferentes?','Funciona no menor denominador, mas pode instabilizar','Proibido, queima a placa','Sempre roda no mais rápido','Velocidade e latência igualam pelo pente mais fraco. Kit casado é o ideal.'],
+['Tela azul após upgrade de RAM?','MemTest86 e testar um pente por vez','Formatar o Windows','Aumentar a voltagem no chute','Erro de memória se prova com teste dedicado, isolando pente e slot.']]},
+{id:'cooler',icon:'✿',title:'Trocar cooler e pasta térmica',desc:'Remoção segura, limpeza e aperto em X.',steps:[
+['Antes de tirar o cooler antigo?','Desligar, soltar cabo CPU_FAN e girar de leve para soltar a pasta','Puxar reto com força','Água para amolecer','Pasta velha cola; em AMD já houve CPU saindo junto com o cooler e entortando pinos. Gire antes de puxar.'],
+['Limpeza da pasta velha?','Álcool isopropílico e pano que não solta fiapo','Papel higiênico seco','Lixa fina','Resíduo velho vira isolante térmico. Superfície limpa e seca antes da pasta nova.'],
+['Quantidade de pasta nova?','Grão de ervilha no centro (ou X fino em CPU grande)','Cobrir tudo com camada grossa','Nenhuma, o metal encosta','Pasta preenche microfalhas; excesso escorre e pode isolar. Pouco e bem espalhado pela pressão.'],
+['Aperto dos parafusos?','Em X/cruzado, aos poucos, sem força bruta','Um lado até o fim, depois o outro','Com parafusadeira no máximo','Aperto cruzado distribui pressão e não entorta placa nem base do cooler.'],
+['Cabo do cooler vai onde?','CPU_FAN (4 pinos)','CHA_FAN qualquer','Direto na fonte','No CPU_FAN a placa controla pela temperatura da CPU e avisa se o fan parar.']]},
+{id:'front',icon:'⌁',title:'Conectar front panel',desc:'Power, reset e LEDs sem adivinhar pino.',steps:[
+['Onde fica o front panel?','Canto inferior da placa, conjunto de pinos F_PANEL','Perto do socket','Na placa de vídeo','É o bloco de pininhos onde ligam botão power, reset e LEDs do gabinete.'],
+['Como saber a posição de cada fio?','Manual da placa ou serigrafia ao lado dos pinos','Testando um por um no chute','Todos na mesma fileira','Cada placa tem seu mapa. Chutar pode ligar LED no lugar do botão e confundir o diagnóstico.'],
+['Power SW invertido funciona?','Sim, botão não tem polaridade','Não, queima a placa','Só liga uma vez','Power e Reset são só contatos. Quem tem polaridade é LED: invertido, só não acende.'],
+['PC não liga pelo botão: teste rápido?','Curto breve nos pinos Power SW com chave de fenda','Trocar a fonte direto','Bater no gabinete','Se ligar no curto, o problema é botão/cabo do gabinete — diagnóstico em 10 segundos.'],
+['USB frontal não funciona?','Conferir cabo USB 2.0/3.0 no header certo, sem pino torto','Forçar o conector invertido','É normal não funcionar','Header USB tem pino-guia; forçar entorta pino. USB 3.0 é o conector largo azul.']]},
+{id:'diag',icon:'✚',title:'Diagnóstico: liga sem vídeo',desc:'O clássico da entrevista — método de eliminação.',steps:[
+['PC liga, fans giram, sem vídeo. Primeiro?','Monitor/cabo na saída certa (GPU, não placa-mãe) e entrada do monitor','Trocar a placa-mãe','Formatar o SSD','Com GPU instalada, o vídeo sai dela. Cabo na placa-mãe com GPU presente é erro campeão.'],
+['Continua sem vídeo. Próximo passo barato?','Reencaixar RAM (um pente no A2) e limpar contatos','Comprar GPU nova','Atualizar BIOS no escuro','RAM mal encaixada lidera as causas. Um pente só isola pente e slot defeituosos.'],
+['Ainda nada. Energia conferida?','24 pinos, EPS da CPU e PCIe da GPU até o clique','Só olhar se o LED acende','Trocar o cabo do monitor de novo','Sem EPS não há POST. Conector “quase” encaixado engana até técnico experiente.'],
+['Como isolar a peça culpada?','Boot mínimo: placa+CPU+1 RAM+fonte, fora do gabinete se preciso','Trocar tudo de uma vez','Testar com overclock','Boot mínimo elimina GPU, drives e gabinete (curto em espaçador) da equação.'],
+['Beep/LED de debug aceso em DRAM?','Problema de memória: reencaixar, trocar slot/pente','Problema de SSD','Normal, ignore','LEDs EZ Debug e beeps apontam a etapa do POST que falhou: CPU, DRAM, VGA ou BOOT.']]}
+];
+const missionsEl=$('#missions'),stage=$('#missionStage');
+let missionState=null;
+function medalFor(id){try{return JSON.parse(localStorage.getItem('hw-mission-'+id)||'null')}catch(e){return null}}
+function renderMissions(){
+  missionsEl.innerHTML=MISSIONS.map(m=>{
+    const done=medalFor(m.id);
+    return `<article class="mission"><span class="tag">${m.icon} MISSÃO</span><h3>${m.title}</h3><p>${m.desc}</p>
+    <span class="medal">${done?`🏅 concluída · ${done.score}/${m.steps.length} · ${done.time}s · ${done.errors} erro(s)`:'○ ainda não concluída'}</span>
+    <button class="btn primary" data-mission="${m.id}">${done?'Refazer missão':'Começar missão'} →</button></article>`;
+  }).join('');
+  $$('[data-mission]').forEach(b=>b.addEventListener('click',()=>startMission(b.dataset.mission)));
+}
+function startMission(id){
+  const m=MISSIONS.find(x=>x.id===id);
+  missionState={m,step:0,score:0,errors:0,t0:Date.now(),answered:false};
+  stage.hidden=false;renderStep();
+  stage.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function renderStep(){
+  const {m,step,score,errors}=missionState;
+  if(step>=m.steps.length){
+    const time=Math.round((Date.now()-missionState.t0)/1000);
+    const medal=errors===0?'🥇 Ouro — serviço limpo, sem retrabalho!':errors<=2?'🥈 Prata — quase perfeito.':'🥉 Bronze — concluiu; refaça para fixar a ordem.';
+    try{const prev=medalFor(m.id);if(!prev||score>prev.score||(score===prev.score&&time<prev.time))localStorage.setItem('hw-mission-'+m.id,JSON.stringify({score,time,errors}))}catch(e){}
+    stage.innerHTML=`<span class="tag">${m.icon} MISSÃO CONCLUÍDA</span><h3>${m.title}</h3>
+      <p><b>${medal}</b><br>Placar ${score}/${m.steps.length} · tempo ${time}s · ${errors} erro(s). Na entrevista, conte o serviço nessa ordem: segurança, instalação, conferência e teste.</p>
+      <div class="row-btns"><button class="btn primary" id="mAgain">Refazer</button><button class="btn ghost" id="mClose">Voltar às missões</button></div>`;
+    $('#mAgain').addEventListener('click',()=>startMission(m.id));
+    $('#mClose').addEventListener('click',()=>{stage.hidden=true;renderMissions()});
+    renderMissions();return;
+  }
+  const [q,certa,w1,w2,why]=m.steps[step];
+  const opts=[certa,w1,w2].map((t,i)=>({t,ok:i===0}));
+  /* embaralha de forma estável por passo */
+  opts.sort((a,b)=>((step*7+a.t.length)%3)-((step*7+b.t.length)%3));
+  missionState.answered=false;
+  stage.innerHTML=`<span class="tag">${m.icon} ${m.title.toUpperCase()}</span>
+    <div class="quiz-top"><span class="mono">Etapa ${step+1} de ${m.steps.length}</span><span class="mono">Placar ${score} · erros ${errors}</span></div>
+    <div class="step-dots">${m.steps.map((_,i)=>`<i class="${i<step?'done':i===step?'now':''}"></i>`).join('')}</div>
+    <h3>${q}</h3>
+    <div class="choice-grid">${opts.map(o=>`<button class="choice" data-ok="${o.ok?1:0}">${o.t}</button>`).join('')}</div>
+    <p class="quiz-feed" id="mFeed" hidden></p>
+    <div class="row-btns"><button class="btn primary" id="mNext" disabled>${step===m.steps.length-1?'Concluir missão':'Próxima etapa →'}</button></div>`;
+  stage.querySelectorAll('.choice').forEach(btn=>btn.addEventListener('click',()=>{
+    if(missionState.answered)return;missionState.answered=true;
+    const ok=btn.dataset.ok==='1';
+    if(ok)missionState.score++;else missionState.errors++;
+    stage.querySelectorAll('.choice').forEach(b=>{if(b.dataset.ok==='1')b.classList.add('right');else if(b===btn)b.classList.add('wrong');b.disabled=true});
+    const f=$('#mFeed');f.hidden=false;
+    f.innerHTML=(ok?'<b>✓ Isso.</b> ':'<b>✗ Não é esse o passo.</b> ')+why;
+    $('#mNext').disabled=false;
+  }));
+  $('#mNext').addEventListener('click',()=>{missionState.step++;renderStep()});
+}
+renderMissions();
+
+/* ===== Mini-jogo: ligar cabos ===== */
+const PAIRS=[
+['Cabo 24 pinos','Conector largo na borda da placa-mãe'],
+['EPS 4+4 pinos','Topo da placa, perto da CPU'],
+['PCIe 6+2 pinos','Placa de vídeo'],
+['SATA dados','Porta SATA da placa → SSD/HD'],
+['SATA energia','Fonte → SSD/HD'],
+['CPU_FAN 4 pinos','Cooler do processador'],
+['Front panel','Botão power, reset e LEDs'],
+['USB 3.0 header','USB frontal do gabinete']
+];
+let matchSel=null,matchDone=0;
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function renderMatch(){
+  matchSel=null;matchDone=0;
+  $('#matchScore').textContent='0/8 pares';$('#matchFeed').hidden=true;
+  $('#matchLeft').innerHTML=shuffle(PAIRS.map((p,i)=>i)).map(i=>`<button class="match-item" data-side="l" data-i="${i}">${PAIRS[i][0]}</button>`).join('');
+  $('#matchRight').innerHTML=shuffle(PAIRS.map((p,i)=>i)).map(i=>`<button class="match-item" data-side="r" data-i="${i}">${PAIRS[i][1]}</button>`).join('');
+  document.querySelectorAll('.match-item').forEach(b=>b.addEventListener('click',()=>pickMatch(b)));
+}
+function pickMatch(btn){
+  if(btn.classList.contains('done'))return;
+  if(!matchSel){matchSel=btn;btn.classList.add('sel');return}
+  if(matchSel===btn){btn.classList.remove('sel');matchSel=null;return}
+  if(matchSel.dataset.side===btn.dataset.side){matchSel.classList.remove('sel');matchSel=btn;btn.classList.add('sel');return}
+  const feed=$('#matchFeed');feed.hidden=false;
+  if(matchSel.dataset.i===btn.dataset.i){
+    matchSel.classList.add('done');btn.classList.add('done');
+    matchSel.classList.remove('sel');matchSel=null;matchDone++;
+    $('#matchScore').textContent=matchDone+'/8 pares';
+    feed.innerHTML=matchDone===8?'<b>✓ Todos os cabos ligados!</b> Esse mapa de conectores é pergunta certa em entrevista de bancada.':`<b>✓ Par certo.</b> Faltam ${8-matchDone}.`;
+  }else{
+    feed.innerHTML='<b>✗ Esse cabo não vai aí.</b> Pense: quem alimenta quem? EPS é CPU, PCIe é GPU, SATA dados não leva energia.';
+    btn.classList.add('shaking');setTimeout(()=>btn.classList.remove('shaking'),500);
+  }
+}
+$('#matchReset').addEventListener('click',renderMatch);
+renderMatch();
+
+/* ===== Mini-jogo: identificar conectores ===== */
+const ID_TARGETS=[
+['conector de 24 pinos',717,155],['EPS 8 pinos da CPU',99,55],['slots DIMM de RAM',357,165],
+['slot PCIe x16',300,308],['slot M.2 NVMe',375,274],['portas SATA',661,279],
+['front panel',620,360],['chipset',565,150]
+];
+let idStep=0,idErrors=0;
+function renderIdentify(){
+  idStep=0;idErrors=0;
+  $('#idDots').innerHTML=shuffle(ID_TARGETS.map((t,i)=>i)).map((ti,n)=>{
+    const t=ID_TARGETS[ti];
+    return `<g class="hot-dot" data-i="${ti}"><circle cx="${t[1]}" cy="${t[2]}" r="17"/><text x="${t[1]}" y="${t[2]+4}" text-anchor="middle">${n+1}</text></g>`;
+  }).join('');
+  document.querySelectorAll('.hot-dot').forEach(d=>d.addEventListener('click',()=>pickId(d)));
+  updateIdPrompt();
+}
+function updateIdPrompt(){
+  $('#idScore').textContent=`${idStep}/8 · ${idErrors} erro(s)`;
+  $('#idPrompt').textContent=idStep<8?`Clique em: ${ID_TARGETS[idStep][0]}`:'Placa dominada! 🎉';
+}
+function pickId(dot){
+  if(idStep>=8||dot.classList.contains('found'))return;
+  const feed=$('#idFeed');feed.hidden=false;
+  if(+dot.dataset.i===idStep){
+    dot.classList.add('found');idStep++;
+    feed.innerHTML=idStep===8?`<b>✓ Identificou os 8 conectores</b> com ${idErrors} erro(s). Isso é leitura de placa-mãe de técnico.`:'<b>✓ Achou.</b> Próximo conector…';
+  }else{
+    idErrors++;dot.classList.add('shaking');setTimeout(()=>dot.classList.remove('shaking'),500);
+    feed.innerHTML=`<b>✗ Não é esse.</b> Procure: ${ID_TARGETS[idStep][0]}.`;
+  }
+  updateIdPrompt();
+}
+$('#idReset').addEventListener('click',renderIdentify);
+renderIdentify();
