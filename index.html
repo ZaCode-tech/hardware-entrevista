@@ -11,13 +11,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="interativo.css?v=2">
+<link rel="stylesheet" href="professor.css?v=1">
 </head>
 <body>
 <div class="progress-bar" id="readProgress"></div>
 <header class="topbar">
   <a class="brand" href="#top"><span class="brand-mark">⌁</span><span>HARDWARE<b>NA PRÁTICA</b></span></a>
   <nav class="nav">
-    <a href="#interativo">Montar PC</a><a href="#missoes">Missões</a><a href="#modulos">Módulos</a><a href="#quiz">Quiz</a><a href="#entrevista">Entrevista</a><a href="#checklists">Diagnóstico</a><a href="#tabelas">Tabelas</a>
+    <a href="#professor">Professor</a><a href="#interativo">Montar PC</a><a href="#missoes">Missões</a><a href="#modulos">Módulos</a><a href="#quiz">Quiz</a><a href="#entrevista">Entrevista</a><a href="#checklists">Diagnóstico</a><a href="#tabelas">Tabelas</a>
   </nav>
   <button class="theme-btn" id="themeBtn" aria-label="Alternar modo claro e escuro"><span id="themeIcon">☀</span></button>
 </header>
@@ -348,6 +349,81 @@
     <div id="tables"></div>
   </section>
 
+
+  <section class="section alt" id="professor">
+    <div class="section-head reveal">
+      <p class="eyebrow">AULA COM VOZ</p>
+      <h2>Aula com o Professor</h2>
+      <p>O Professor Circuito explica falando, escreve no quadro, faz perguntas e corrige sua resposta — por voz ou texto. 14 aulas curtas e uma entrevista oral completa.</p>
+    </div>
+    <div class="prof-lessons" id="profLessons"></div>
+    <div class="prof-wrap">
+      <div class="prof-stage">
+        <svg class="prof-avatar" id="profAvatar" viewBox="0 0 200 230" role="img" aria-label="Professor Circuito, personagem técnico com headset">
+          <defs><linearGradient id="profShirt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e7490"/><stop offset="1" stop-color="#164e63"/></linearGradient>
+          <linearGradient id="profSkin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2c79b"/><stop offset="1" stop-color="#e0a878"/></linearGradient></defs>
+          <path class="arm-r" d="M158 168 q34 6 40 -26 l14 4 q-6 44 -44 44 z" fill="url(#profShirt)"/>
+          <circle cx="204" cy="140" r="11" fill="url(#profSkin)"/>
+          <path d="M42 168 q-30 10 -34 44 l16 6 q6 -26 26 -34 z" fill="url(#profShirt)"/>
+          <path d="M40 230 v-38 q0 -34 60 -34 q60 0 60 34 v38 z" fill="url(#profShirt)"/>
+          <path d="M78 162 h44 l-22 26 z" fill="#f8fafc"/>
+          <rect x="88" y="196" width="24" height="18" rx="3" fill="#fbbf24"/><text x="100" y="209" text-anchor="middle" font-size="11" font-weight="700" fill="#78350f">PC</text>
+          <g class="head-g">
+            <rect x="88" y="132" width="24" height="30" rx="9" fill="url(#profSkin)"/>
+            <ellipse cx="100" cy="92" rx="47" ry="54" fill="url(#profSkin)"/>
+            <path d="M53 88 q-4 -52 47 -54 q51 2 47 54 q-6 -30 -24 -36 q-34 10 -52 2 q-14 8 -18 34z" fill="#263238"/>
+            <path d="M50 84 a50 50 0 0 1 100 0" fill="none" stroke="#111827" stroke-width="9" stroke-linecap="round"/>
+            <rect x="40" y="80" width="18" height="34" rx="8" fill="#111827"/><rect x="142" y="80" width="18" height="34" rx="8" fill="#111827"/>
+            <rect x="44" y="88" width="10" height="18" rx="5" fill="#22d3ee"/><rect x="146" y="88" width="10" height="18" rx="5" fill="#22d3ee"/>
+            <path d="M150 112 q2 26 -34 30" fill="none" stroke="#111827" stroke-width="6" stroke-linecap="round"/>
+            <circle class="mic-dot" cx="112" cy="143" r="6"/>
+            <g fill="none" stroke="#334155" stroke-width="3"><circle cx="80" cy="94" r="15"/><circle cx="120" cy="94" r="15"/><path d="M95 94 h10 M65 90 l-12 -4 M135 90 l12 -4"/></g>
+            <g class="eye"><circle cx="80" cy="95" r="4.5" fill="#1f2937"/></g>
+            <g class="eye"><circle cx="120" cy="95" r="4.5" fill="#1f2937"/></g>
+            <path d="M68 74 q12 -7 24 -1 M108 73 q12 -6 24 1" fill="none" stroke="#263238" stroke-width="4" stroke-linecap="round"/>
+            <path d="M100 100 q5 10 -2 15" fill="none" stroke="#c47f4e" stroke-width="3" stroke-linecap="round"/>
+            <ellipse class="mouth" cx="100" cy="128" rx="13" ry="8" fill="#7c2d12"/>
+            <path class="mouth" d="M89 124 q11 6 22 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="66" cy="116" r="7" fill="#f59e0b" opacity=".35"/><circle cx="134" cy="116" r="7" fill="#f59e0b" opacity=".35"/>
+          </g>
+        </svg>
+        <div class="prof-name">Professor Circuito</div>
+        <div class="prof-role">Técnico de bancada · montagem e manutenção</div>
+        <div class="prof-status" id="profStatus">○ PRONTO</div>
+      </div>
+      <div>
+        <div class="prof-board">
+          <img class="board-img" id="profBoardImg" src="img/placa-mae.jpg" alt="" onerror="this.style.display='none'">
+          <h3 id="profBoardTitle">Quadro</h3>
+          <ul id="profBoardList"></ul>
+        </div>
+        <div class="prof-caption" id="profCaption" aria-live="polite"></div>
+        <div class="prof-bar"><span id="profBar"></span></div>
+        <div class="prof-controls">
+          <button class="btn primary" id="profStart">▶ Começar aula</button>
+          <button class="btn" id="profInterview">🎙 Entrevista oral</button>
+          <button class="btn" id="profContinue">Continuar →</button>
+          <button class="btn" id="profRepeat">↻ Repetir fala</button>
+          <button class="btn" id="profPause">⏸ Pausar</button>
+          <button class="btn" id="profMute">🔊 Som</button>
+          <label class="prof-rate">Velocidade <input type="range" id="profRate" min="0.7" max="1.4" step="0.1" value="1"></label>
+        </div>
+        <div class="prof-answer">
+          <button class="prof-mic" id="profMic" aria-label="Responder por voz">🎤</button>
+          <textarea id="profAnswer" placeholder="Sua resposta aqui — ou toque no microfone e fale. Ctrl+Enter envia."></textarea>
+          <button class="btn primary" id="profSend">Responder</button>
+        </div>
+        <div class="prof-controls">
+          <button class="btn" id="profSkip">Pular pergunta</button>
+          <button class="btn" id="profModel">Ver resposta modelo</button>
+        </div>
+        <p class="prof-note" id="profNote"></p>
+        <div class="prof-score" id="profScore"></div>
+        <div class="prof-cert" id="profCert" hidden></div>
+      </div>
+    </div>
+  </section>
+
   <section class="cta reveal">
     <h2>Na entrevista, método vence chute.</h2>
     <p>“Primeiro eu confirmo alimentação e conexões, depois isolo por eliminação: RAM, vídeo, fonte e placa-mãe, testando um componente por vez.”</p>
@@ -362,5 +438,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="script.js"></script>
 <script src="interativo.js?v=2"></script>
+<script src="professor.js?v=1"></script>
 </body>
 </html>

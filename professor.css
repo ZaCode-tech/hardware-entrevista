@@ -1,0 +1,57 @@
+/* ===== Aula com o Professor ===== */
+.prof-wrap{display:grid;grid-template-columns:minmax(260px,.85fr) 1.4fr;gap:1.2rem;align-items:stretch}
+.prof-stage{background:linear-gradient(165deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:24px;padding:1.4rem;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;gap:.6rem;overflow:hidden;position:relative}
+.prof-stage::before{content:"";position:absolute;inset:auto -30% -55% -30%;height:70%;background:radial-gradient(closest-side,color-mix(in srgb,var(--cyan) 22%,transparent),transparent);pointer-events:none}
+.prof-avatar{width:min(240px,70vw);height:auto;position:relative;z-index:1;filter:drop-shadow(0 18px 28px rgba(0,0,0,.35))}
+.prof-name{font-family:"Space Grotesk";font-weight:700;font-size:1.15rem;position:relative;z-index:1}
+.prof-role{color:var(--muted);font-size:.85rem;margin-top:-.4rem;position:relative;z-index:1}
+.prof-status{font-family:"JetBrains Mono";font-size:.72rem;letter-spacing:.12em;color:var(--cyan);border:1px solid var(--line);padding:.35rem .7rem;border-radius:999px;position:relative;z-index:1}
+.prof-status.talking{color:var(--amber);border-color:color-mix(in srgb,var(--amber) 55%,var(--line))}
+.prof-avatar .eye{transform-origin:center;animation:profBlink 4.6s infinite}
+@keyframes profBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+.prof-avatar .mouth{transform-origin:100px 118px;transition:transform .12s}
+.prof-avatar.talking .mouth{animation:profTalk .28s infinite alternate ease-in-out}
+@keyframes profTalk{from{transform:scaleY(.35)}to{transform:scaleY(1.25)}}
+.prof-avatar .arm-r{transform-origin:158px 168px;transition:transform .4s}
+.prof-avatar.talking .arm-r{animation:profGesture 1.6s infinite ease-in-out}
+@keyframes profGesture{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-14deg)}}
+.prof-avatar .head-g{transform-origin:100px 105px}
+.prof-avatar.talking .head-g{animation:profNod 2.2s infinite ease-in-out}
+@keyframes profNod{0%,100%{transform:rotate(0deg)}50%{transform:rotate(1.6deg)}}
+.prof-avatar .mic-dot{fill:var(--red);opacity:.25}
+.prof-avatar.listening .mic-dot{opacity:1;animation:profPulse 1s infinite}
+@keyframes profPulse{50%{opacity:.35}}
+.prof-board{background:linear-gradient(170deg,#0a2e2a,#07211e);border:6px solid #5b3a22;border-radius:18px;padding:1.2rem 1.3rem;color:#e8fff8;box-shadow:var(--shadow);min-height:100%}
+html[data-theme="light"] .prof-board{background:linear-gradient(170deg,#11463f,#0b332e)}
+.prof-board h3{color:#a7f3d0;font-family:"Space Grotesk";margin-bottom:.7rem}
+.prof-board ul{margin:.4rem 0;padding-left:1.2rem;line-height:1.75;color:#d7f5ea;font-size:.96rem}
+.prof-board .board-img{width:100%;max-height:190px;object-fit:cover;border-radius:12px;margin-bottom:.9rem;border:1px solid rgba(167,243,208,.35)}
+.prof-caption{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--cyan);border-radius:16px;padding:1.1rem 1.2rem;margin-top:1.2rem;font-size:1.05rem;line-height:1.65;min-height:4.6rem}
+.prof-caption .who{font-family:"JetBrains Mono";font-size:.7rem;letter-spacing:.14em;color:var(--amber);display:block;margin-bottom:.35rem}
+.prof-caption.good{border-left-color:var(--green)}.prof-caption.mid{border-left-color:var(--amber)}.prof-caption.bad{border-left-color:var(--red)}
+.prof-controls{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:1rem;align-items:center}
+.prof-controls .btn{padding:.65rem 1.05rem;font-size:.9rem}
+.prof-controls select,.prof-controls input[type=range]{accent-color:var(--cyan)}
+.prof-select{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:.65rem 1rem;font-weight:600;max-width:100%}
+.prof-rate{display:flex;align-items:center;gap:.45rem;color:var(--muted);font-size:.85rem;font-weight:600}
+.prof-answer{display:flex;gap:.6rem;margin-top:1rem;flex-wrap:wrap}
+.prof-answer textarea{flex:1 1 260px;min-height:56px;resize:vertical;background:var(--card);border:1px solid var(--line);border-radius:16px;color:var(--text);padding:.85rem 1rem;font:inherit;font-size:1rem}
+.prof-answer textarea:focus{outline:2px solid var(--cyan);outline-offset:1px}
+.prof-mic{width:56px;height:56px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:1.35rem;cursor:pointer;flex:none}
+.prof-mic.rec{background:var(--red);color:#fff;animation:profPulse 1s infinite}
+.prof-mic:disabled{opacity:.4;cursor:not-allowed;animation:none}
+.prof-note{color:var(--muted);font-size:.88rem;margin-top:.7rem;line-height:1.55}
+.prof-score{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem}
+.prof-score span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:.45rem .9rem;font-weight:700;font-size:.88rem}
+.prof-score b{color:var(--amber)}
+.prof-lessons{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.2rem}
+.prof-lessons button{border:1px solid var(--line);background:var(--card);color:var(--muted);padding:.55rem .95rem;border-radius:999px;font-weight:600;cursor:pointer;font-size:.88rem}
+.prof-lessons button.active{background:var(--cyan);color:#04121c;border-color:transparent}
+.prof-lessons button.done{border-color:color-mix(in srgb,var(--green) 65%,var(--line));color:var(--green)}
+.prof-lessons button.done.active{background:var(--green);color:#04150d}
+.prof-cert{margin-top:1.2rem;border:2px dashed color-mix(in srgb,var(--amber) 65%,var(--line));border-radius:20px;padding:1.4rem;text-align:center;background:color-mix(in srgb,var(--amber) 7%,var(--card))}
+.prof-cert h3{color:var(--amber);margin-bottom:.5rem}
+.prof-bar{height:8px;background:var(--bg2);border-radius:99px;overflow:hidden;margin-top:1rem}
+.prof-bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--amber));transition:width .4s}
+@media(max-width:820px){.prof-wrap{grid-template-columns:1fr}.prof-avatar{width:min(190px,60vw)}.prof-board{min-height:0}}
+@media(prefers-reduced-motion:reduce){.prof-avatar .eye,.prof-avatar.talking .mouth,.prof-avatar.talking .arm-r,.prof-avatar.talking .head-g,.prof-avatar.listening .mic-dot,.prof-mic.rec{animation:none}}
