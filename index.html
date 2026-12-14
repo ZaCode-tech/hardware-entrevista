@@ -9,15 +9,15 @@
 <script>try{var t=localStorage.getItem('hw-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: light)').matches)document.documentElement.dataset.theme='light'}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=12">
-<link rel="stylesheet" href="interativo.css?v=12">
-<link rel="stylesheet" href="professor.css?v=12">
-<link rel="stylesheet" href="realista.css?v=12">
-<link rel="stylesheet" href="efeitos.css?v=12">
-<link rel="stylesheet" href="motionsites.css?v=12">
-<link rel="stylesheet" href="minerados.css?v=12">
-<link rel="stylesheet" href="gabinete3d.css?v=12">
-<link rel="stylesheet" href="monitor.css?v=12">
+<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="interativo.css?v=13">
+<link rel="stylesheet" href="professor.css?v=13">
+<link rel="stylesheet" href="realista.css?v=13">
+<link rel="stylesheet" href="efeitos.css?v=13">
+<link rel="stylesheet" href="motionsites.css?v=13">
+<link rel="stylesheet" href="minerados.css?v=13">
+<link rel="stylesheet" href="gabinete3d.css?v=13">
+<link rel="stylesheet" href="monitor.css?v=13">
 </head>
 <body>
 <div class="progress-bar" id="readProgress"></div>
@@ -93,7 +93,7 @@
       <div class="g3-stage" id="g3Stage">
         <div class="g3-hint">↻ arrasta pra girar · pinça pra zoom</div>
         <div class="g3-score" id="g3Score"></div>
-        <div class="g3-fallback" id="g3Fallback"><img src="img/gabinete-real.jpg" alt="Gabinete gamer aberto"><p>Seu navegador não abriu o 3D aqui. Usa a Montagem real logo abaixo, com as mesmas peças.</p></div>
+        <div class="g3-fallback" id="g3Fallback"><img src="img/pc-montado-crop.jpg" alt="PC montado com placa-mãe, GPU, cooler e fans RGB"><p>Seu navegador não abriu o 3D aqui. Usa a Montagem real logo abaixo, com as mesmas peças.</p></div>
       </div>
       <div class="g3-tray" id="g3Tray" aria-label="Peças para montar no gabinete 3D"></div>
       <div class="g3-actions">
@@ -133,7 +133,7 @@
           <div class="mon-led"><i id="monLed"></i><span id="monLedTxt">monitor em espera</span></div>
         </div>
         <figure class="mon-pc" id="monPc">
-          <img class="case" src="img/pc-montado.jpg" alt="PC montado com placa-mãe, GPU, cooler e fans RGB">
+          <img class="case" src="img/pc-montado-crop.jpg" alt="PC montado com placa-mãe, GPU, cooler e fans RGB">
           <div class="rgb"></div>
           <figcaption>o PC que você montou</figcaption>
         </figure>
@@ -158,7 +158,7 @@
       <div class="real-bar"><span id="realBar"></span></div>
       <div class="real-stage" id="realStage"><div class="real-inner" id="realInner">
         <img class="real-case" src="img/gabinete-real.jpg" alt="Gabinete aberto">
-        <img class="real-board" id="realBoard" src="img/placa-mae-real.png?v=12" alt="Placa-mãe">
+        <img class="real-board" id="realBoard" src="img/placa-mae-real.png?v=13" alt="Placa-mãe">
         <svg class="real-cables" id="realCables" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
       </div></div>
       <div class="real-tray" id="realTray" aria-label="Peças reais para instalar"></div>
@@ -184,161 +184,47 @@
       </div>
       <div class="progress-line"><span id="simBar"></span></div>
       <div class="scene-box" id="sceneBox">
-      <svg id="scene" viewBox="0 0 800 560" role="img" aria-label="Gabinete aberto com placa-mãe, slots e conectores">
-        <defs>
-          <linearGradient id="caseG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2a44"/><stop offset=".55" stop-color="#0d1626"/><stop offset="1" stop-color="#060b14"/></linearGradient>
-          <linearGradient id="pcbG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f3d33"/><stop offset=".6" stop-color="#0a2e3a"/><stop offset="1" stop-color="#071f2b"/></linearGradient>
-          <linearGradient id="metalG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cbd5e1"/><stop offset=".5" stop-color="#64748b"/><stop offset="1" stop-color="#334155"/></linearGradient>
-          <linearGradient id="gpuG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#111827"/><stop offset=".7" stop-color="#1f2937"/><stop offset="1" stop-color="#0b1220"/></linearGradient>
-          <radialGradient id="fanG"><stop offset="0" stop-color="#164e63"/><stop offset="1" stop-color="#08131f"/></radialGradient>
-          <pattern id="traces" width="46" height="46" patternUnits="userSpaceOnUse"><path d="M0 12 H28 L38 22 H46 M12 46 V30 L22 20" fill="none" stroke="rgba(45,212,191,.16)" stroke-width="1.4"/><circle cx="28" cy="12" r="2.2" fill="rgba(251,191,36,.35)"/><circle cx="12" cy="30" r="2" fill="rgba(34,211,238,.35)"/></pattern>
-        </defs>
-        <!-- gabinete -->
-        <rect x="14" y="14" width="772" height="532" rx="26" fill="url(#caseG)" stroke="#2b4a73" stroke-width="2"/>
-        <rect x="14" y="14" width="772" height="34" rx="17" fill="rgba(255,255,255,.05)"/>
-        <circle cx="44" cy="31" r="6" fill="#22d3ee" class="rgb"/><text x="60" y="36" fill="#9db0ca" font-family="JetBrains Mono" font-size="12">GABINETE ATX · PAINEL LATERAL ABERTO</text>
-        <rect x="34" y="436" width="732" height="94" rx="14" fill="rgba(0,0,0,.35)" stroke="#22385c"/>
-        <text x="48" y="456" fill="#7d93b5" font-family="JetBrains Mono" font-size="11">COBERTURA DA FONTE (PSU SHROUD)</text>
-        <!-- placa-mãe -->
-        <g class="zone" data-zone="mobo">
-          <rect class="zone-hit" x="58" y="56" width="524" height="366" rx="14"/>
-          <g class="placed-art">
-            <rect x="64" y="62" width="512" height="354" rx="12" fill="url(#pcbG)" stroke="#14b8a6" stroke-width="1.6"/>
-            <rect x="64" y="62" width="512" height="354" rx="12" fill="url(#traces)"/>
-            <g fill="#fbbf24"><circle cx="84" cy="82" r="4"/><circle cx="556" cy="82" r="4"/><circle cx="84" cy="396" r="4"/><circle cx="556" cy="396" r="4"/><circle cx="320" cy="82" r="4"/><circle cx="320" cy="396" r="4"/></g>
-            <rect x="96" y="330" width="300" height="10" rx="5" fill="#0ea5e9" opacity=".55"/>
-            <rect x="96" y="356" width="220" height="8" rx="4" fill="#155e75"/>
-            <rect x="452" y="150" width="86" height="54" rx="8" fill="#0b2a35" stroke="#2dd4bf"/><text x="495" y="181" text-anchor="middle" fill="#5eead4" font-family="JetBrains Mono" font-size="12">CHIPSET</text>
-            <text x="84" y="410" fill="#5eead4" font-family="JetBrains Mono" font-size="11">ATX · VRM 12 FASES · PCIe 4.0</text>
-          </g>
-          <text class="zone-label" x="70" y="50">1 · PLACA-MÃE nos espaçadores</text>
-        </g>
-        <!-- socket CPU -->
-        <g class="zone" data-zone="cpu">
-          <rect class="zone-hit" x="146" y="100" width="128" height="128" rx="10"/>
-          <g class="placed-art">
-            <rect x="156" y="110" width="108" height="108" rx="8" fill="url(#metalG)" stroke="#e2e8f0"/>
-            <rect x="176" y="130" width="68" height="68" rx="6" fill="#1e293b" stroke="#94a3b8"/>
-            <path d="M184 138 l10 10 M236 138 l-10 10" stroke="#fbbf24" stroke-width="3"/>
-            <text id="cpuLabel" x="210" y="170" text-anchor="middle" fill="#e0f2fe" font-family="Space Grotesk" font-weight="700" font-size="17">RYZEN</text>
-            <text x="210" y="190" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="10">AM5 · LGA</text>
-          </g>
-          <text class="zone-label" x="146" y="94" id="socketLabel">SOCKET AM5</text>
-        </g>
-        <!-- cooler -->
-        <g class="zone" data-zone="cooler">
-          <rect class="zone-hit" x="138" y="92" width="144" height="144" rx="12"/>
-          <g class="placed-art">
-            <rect x="150" y="104" width="120" height="120" rx="14" fill="rgba(15,23,42,.92)" stroke="#38bdf8" stroke-width="2"/>
-            <g stroke="#475569" stroke-width="3"><path d="M162 116 V212 M178 116 V212 M242 116 V212 M258 116 V212"/></g>
-            <circle cx="210" cy="164" r="42" fill="url(#fanG)" stroke="#22d3ee" stroke-width="2.4" class="rgb"/>
-            <g class="fan-blades" fill="#67e8f9" opacity=".85"><path d="M210 164 q26-34 8-40 q-16 18-8 40"/><path d="M210 164 q40 12 38-8 q-22-8-38 8"/><path d="M210 164 q-12 40 8 38 q8-22-8-38"/><path d="M210 164 q-40-12-38 8 q22 8 38-8"/></g>
-            <circle cx="210" cy="164" r="10" fill="#0ea5e9"/>
-            <text x="210" y="238" text-anchor="middle" fill="#bae6fd" font-family="JetBrains Mono" font-size="10">CPU_FAN 4 PINOS PWM</text>
-          </g>
-          <text class="zone-label" x="292" y="112">COOLER</text>
-        </g>
-        <!-- RAM -->
-        <g class="zone" data-zone="ram">
-          <rect class="zone-hit" x="330" y="78" width="96" height="196" rx="10"/>
-          <g class="placed-art">
-            <g><rect x="338" y="86" width="34" height="180" rx="6" fill="#111827" stroke="#a78bfa" stroke-width="2"/><rect x="338" y="86" width="34" height="16" fill="#7c3aed" class="rgb"/><g fill="#1f2937" stroke="#475569"><rect x="344" y="112" width="22" height="26"/><rect x="344" y="146" width="22" height="26"/><rect x="344" y="180" width="22" height="26"/><rect x="344" y="214" width="22" height="26"/></g></g>
-            <g><rect x="384" y="86" width="34" height="180" rx="6" fill="#111827" stroke="#a78bfa" stroke-width="2"/><rect x="384" y="86" width="34" height="16" fill="#db2777" class="rgb"/><g fill="#1f2937" stroke="#475569"><rect x="390" y="112" width="22" height="26"/><rect x="390" y="146" width="22" height="26"/><rect x="390" y="180" width="22" height="26"/><rect x="390" y="214" width="22" height="26"/></g></g>
-            <text x="378" y="282" text-anchor="middle" fill="#c4b5fd" font-family="JetBrains Mono" font-size="10">A2 + B2 DUAL CHANNEL</text>
-          </g>
-          <text class="zone-label" x="330" y="72">RAM DDR5</text>
-        </g>
-        <!-- NVMe -->
-        <g class="zone" data-zone="nvme">
-          <rect class="zone-hit" x="292" y="248" width="148" height="40" rx="8"/>
-          <g class="placed-art">
-            <rect x="298" y="256" width="136" height="24" rx="5" fill="#0f172a" stroke="#34d399" stroke-width="2"/>
-            <g fill="#1e293b" stroke="#475569"><rect x="312" y="261" width="30" height="14"/><rect x="350" y="261" width="30" height="14"/><rect x="388" y="261" width="22" height="14"/></g>
-            <circle cx="428" cy="268" r="4" fill="#fbbf24"/>
-            <text x="366" y="300" text-anchor="middle" fill="#6ee7b7" font-family="JetBrains Mono" font-size="10">M.2 NVMe PCIe 4.0 · PARAFUSO</text>
-          </g>
-          <text class="zone-label" x="292" y="242">SSD NVMe M.2</text>
-        </g>
-        <!-- GPU -->
-        <g class="zone" data-zone="gpu">
-          <rect class="zone-hit" x="80" y="300" width="356" height="76" rx="10"/>
-          <g class="placed-art">
-            <rect x="88" y="308" width="340" height="60" rx="12" fill="url(#gpuG)" stroke="#f59e0b" stroke-width="2"/>
-            <rect x="88" y="308" width="340" height="10" rx="5" fill="#f59e0b" class="rgb"/>
-            <circle cx="160" cy="340" r="24" fill="url(#fanG)" stroke="#64748b"/><circle cx="260" cy="340" r="24" fill="url(#fanG)" stroke="#64748b"/><circle cx="360" cy="340" r="24" fill="url(#fanG)" stroke="#64748b"/>
-            <g class="fan-blades" fill="#94a3b8"><path d="M160 340 q14-18 4-22 q-9 10-4 22"/><path d="M160 340 q20 6 20-4 q-12-4-20 4"/><path d="M160 340 q-6 20 4 20 q4-12-4-20"/></g>
-            <text x="258" y="330" text-anchor="middle" fill="#fde68a" font-family="Space Grotesk" font-weight="700" font-size="14">PLACA DE VÍDEO</text>
-            <text x="258" y="360" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="10">PCIe x16 · TRAVA DO SLOT</text>
-          </g>
-          <text class="zone-label" x="80" y="294">GPU no PCIe x16</text>
-        </g>
-        <!-- fonte -->
-        <g class="zone" data-zone="psu">
-          <rect class="zone-hit" x="52" y="446" width="226" height="78" rx="10"/>
-          <g class="placed-art">
-            <rect x="60" y="452" width="210" height="66" rx="10" fill="#111827" stroke="#fbbf24" stroke-width="2"/>
-            <circle cx="112" cy="485" r="24" fill="url(#fanG)" stroke="#475569"/>
-            <g class="fan-blades" fill="#94a3b8"><path d="M112 485 q14-18 4-22 q-9 10-4 22"/><path d="M112 485 q20 6 20-4 q-12-4-20 4"/><path d="M112 485 q-6 20 4 20 q4-12-4-20"/></g>
-            <text x="196" y="480" text-anchor="middle" fill="#fde68a" font-family="Space Grotesk" font-weight="700">650W</text>
-            <text x="196" y="498" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="10">80 PLUS · MODULAR</text>
-          </g>
-          <text class="zone-label" x="52" y="442">FONTE</text>
-        </g>
-        <!-- SSD SATA -->
-        <g class="zone" data-zone="ssd">
-          <rect class="zone-hit" x="452" y="446" width="150" height="40" rx="8"/>
-          <g class="placed-art"><rect x="458" y="452" width="138" height="28" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/><text x="527" y="470" text-anchor="middle" fill="#bae6fd" font-family="JetBrains Mono" font-size="11">SSD SATA 2,5"</text></g>
-          <text class="zone-label" x="452" y="442">BAIA SSD</text>
-        </g>
-        <!-- HD -->
-        <g class="zone" data-zone="hd">
-          <rect class="zone-hit" x="452" y="492" width="150" height="40" rx="8"/>
-          <g class="placed-art"><rect x="458" y="496" width="138" height="32" rx="6" fill="#292524" stroke="#d6d3d1" stroke-width="2"/><circle cx="492" cy="512" r="11" fill="none" stroke="#a8a29e" stroke-width="3"/><text x="548" y="517" text-anchor="middle" fill="#e7e5e4" font-family="JetBrains Mono" font-size="11">HD 3,5" 1TB</text></g>
-          <text class="zone-label" x="452" y="488">BAIA HD</text>
-        </g>
-        <!-- fans frontais -->
-        <g class="zone" data-zone="fans">
-          <rect class="zone-hit" x="640" y="70" width="112" height="340" rx="14"/>
-          <g class="placed-art">
-            <g><circle cx="696" cy="126" r="46" fill="url(#fanG)" stroke="#22d3ee" stroke-width="2.4"/><circle cx="696" cy="240" r="46" fill="url(#fanG)" stroke="#a78bfa" stroke-width="2.4"/><circle cx="696" cy="354" r="46" fill="url(#fanG)" stroke="#f472b6" stroke-width="2.4"/></g>
-            <g class="fan-blades" fill="#67e8f9" opacity=".8"><path d="M696 126 q30-40 10-48 q-19 21-10 48"/><path d="M696 126 q48 14 46-10 q-26-9-46 10"/><path d="M696 126 q-14 48 10 46 q9-26-10-46"/><path d="M696 126 q-48-14-46 10 q26 9 46-10"/></g>
-            <g class="fan-blades" fill="#c4b5fd" opacity=".8"><path d="M696 240 q30-40 10-48 q-19 21-10 48"/><path d="M696 240 q48 14 46-10 q-26-9-46 10"/><path d="M696 240 q-14 48 10 46 q9-26-10-46"/><path d="M696 240 q-48-14-46 10 q26 9 46-10"/></g>
-            <text x="696" y="424" text-anchor="middle" fill="#a5f3fc" font-family="JetBrains Mono" font-size="10">3× PWM · AR ENTRANDO →</text>
-          </g>
-          <text class="zone-label" x="640" y="62">FANS FRONTAIS</text>
-        </g>
-        <!-- cabos -->
-        <g class="zone" data-zone="c24">
-          <rect class="zone-hit" x="532" y="92" width="42" height="132" rx="8"/>
-          <g class="placed-art"><rect x="540" y="100" width="26" height="116" rx="6" fill="#f8fafc" stroke="#0ea5e9" stroke-width="2"/><g fill="#334155"><circle cx="548" cy="112" r="3"/><circle cx="558" cy="112" r="3"/><circle cx="548" cy="128" r="3"/><circle cx="558" cy="128" r="3"/><circle cx="548" cy="144" r="3"/><circle cx="558" cy="144" r="3"/><circle cx="548" cy="160" r="3"/><circle cx="558" cy="160" r="3"/><circle cx="548" cy="176" r="3"/><circle cx="558" cy="176" r="3"/><circle cx="548" cy="192" r="3"/><circle cx="558" cy="192" r="3"/></g><path d="M553 216 C553 330 360 470 276 486" fill="none" stroke="#e2e8f0" stroke-width="7" stroke-linecap="round" opacity=".85"/></g>
-          <text class="zone-label" x="500" y="86">24 PINOS</text>
-        </g>
-        <g class="zone" data-zone="eps">
-          <rect class="zone-hit" x="76" y="62" width="64" height="30" rx="7"/>
-          <g class="placed-art"><rect x="82" y="67" width="52" height="20" rx="5" fill="#fbbf24" stroke="#92400e" stroke-width="2"/><text x="108" y="81" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#451a03">EPS 8</text><path d="M82 77 C50 200 60 400 96 452" fill="none" stroke="#f59e0b" stroke-width="5" opacity=".8"/></g>
-          <text class="zone-label" x="76" y="58">EPS CPU</text>
-        </g>
-        <g class="zone" data-zone="pciep">
-          <rect class="zone-hit" x="386" y="300" width="58" height="34" rx="7"/>
-          <g class="placed-art"><rect x="392" y="306" width="46" height="22" rx="5" fill="#fb7185" stroke="#881337" stroke-width="2"/><text x="415" y="321" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#fff">8 PIN</text><path d="M415 328 C415 420 340 470 276 492" fill="none" stroke="#fb7185" stroke-width="5" opacity=".85"/></g>
-          <text class="zone-label" x="380" y="294">PCIe GPU</text>
-        </g>
-        <g class="zone" data-zone="satadata">
-          <rect class="zone-hit" x="520" y="238" width="54" height="30" rx="7"/>
-          <g class="placed-art"><rect x="526" y="244" width="42" height="18" rx="4" fill="#38bdf8"/><path d="M547 262 C547 360 540 410 527 452" fill="none" stroke="#38bdf8" stroke-width="4"/></g>
-          <text class="zone-label" x="500" y="234">SATA DADOS</text>
-        </g>
-        <g class="zone" data-zone="satapower">
-          <rect class="zone-hit" x="596" y="446" width="52" height="40" rx="7"/>
-          <g class="placed-art"><rect x="602" y="454" width="40" height="24" rx="5" fill="#0f172a" stroke="#facc15" stroke-width="2"/><path d="M622 478 C560 520 360 516 276 500" fill="none" stroke="#facc15" stroke-width="4" opacity=".85"/></g>
-          <text class="zone-label" x="588" y="442">SATA ENERGIA</text>
-        </g>
-        <g class="zone" data-zone="frontpanel">
-          <rect class="zone-hit" x="448" y="382" width="118" height="34" rx="7"/>
-          <g class="placed-art"><rect x="456" y="390" width="102" height="18" rx="4" fill="#312e81" stroke="#818cf8" stroke-width="2"/><g fill="#fbbf24"><circle cx="468" cy="399" r="3"/><circle cx="484" cy="399" r="3"/><circle cx="500" cy="399" r="3"/><circle cx="516" cy="399" r="3"/><circle cx="532" cy="399" r="3"/><circle cx="548" cy="399" r="3"/></g><path d="M558 399 C620 399 660 470 700 500" fill="none" stroke="#818cf8" stroke-width="4"/></g>
-          <text class="zone-label" x="448" y="378">FRONT PANEL</text>
-        </g>
-      </svg>
+      <svg id="scene" viewBox="0 0 1000 1000" role="img" aria-label="Gabinete aberto com placa-mãe, slots e conectores">
+<g class="zone" data-zone="mobo"><rect class="zone-hit" x="145" y="165" width="425" height="512" rx="12"/>
+<text class="zone-label" x="150" y="155">PLACA-MÃE nos espaçadores</text></g>
+<g class="zone" data-zone="cpu"><rect class="zone-hit" x="329" y="281" width="90" height="90" rx="12"/>
+<g class="placed-art"><text id="cpuLabel" x="374" y="330" text-anchor="middle" fill="#e0f2fe" font-size="16" font-weight="700">RYZEN</text></g>
+<text class="zone-label" id="socketLabel" x="329" y="272">SOCKET</text></g>
+<g class="zone" data-zone="cooler"><rect class="zone-hit" x="282" y="219" width="185" height="215" rx="12"/>
+<text class="zone-label" x="282" y="210">COOLER sobre a CPU</text></g>
+<g class="zone" data-zone="ram"><rect class="zone-hit" x="455" y="225" width="65" height="190" rx="12"/>
+<text class="zone-label" x="455" y="216">RAM A2+B2</text></g>
+<g class="zone" data-zone="nvme"><rect class="zone-hit" x="230" y="410" width="170" height="35" rx="12"/>
+<text class="zone-label" x="230" y="402">NVMe M.2</text></g>
+<g class="zone" data-zone="gpu"><rect class="zone-hit" x="170" y="450" width="390" height="105" rx="12"/>
+<text class="zone-label" x="170" y="442">GPU no PCIe x16</text></g>
+<g class="zone" data-zone="psu"><rect class="zone-hit" x="115" y="665" width="215" height="110" rx="12"/>
+<text class="zone-label" x="115" y="657">FONTE</text></g>
+<g class="zone" data-zone="ssd"><rect class="zone-hit" x="395" y="680" width="100" height="95" rx="12"/>
+<text class="zone-label" x="395" y="672">SSD SATA</text></g>
+<g class="zone" data-zone="hd"><rect class="zone-hit" x="505" y="675" width="105" height="105" rx="12"/>
+<text class="zone-label" x="505" y="667">HD 3,5"</text></g>
+<g class="zone" data-zone="fans"><rect class="zone-hit" x="570" y="215" width="115" height="410" rx="12"/>
+<text class="zone-label" x="570" y="206">FANS FRONTAIS</text></g>
+<g class="zone" data-zone="c24"><rect class="zone-hit" x="528" y="255" width="40" height="95" rx="12"/>
+<g class="placed-art"><path d="M548 350 C548 560 420 700 330 720" fill="none" stroke="#e2e8f0" stroke-width="9" stroke-linecap="round" opacity=".9"/></g>
+<text class="zone-label" x="478" y="247">24 PINOS</text></g>
+<g class="zone" data-zone="eps"><rect class="zone-hit" x="238" y="178" width="58" height="32" rx="12"/>
+<g class="placed-art"><path d="M238 194 C180 400 180 600 220 680" fill="none" stroke="#f59e0b" stroke-width="7" stroke-linecap="round" opacity=".9"/></g>
+<text class="zone-label" x="238" y="170">EPS CPU</text></g>
+<g class="zone" data-zone="pciep"><rect class="zone-hit" x="495" y="438" width="62" height="34" rx="12"/>
+<g class="placed-art"><path d="M526 472 C526 600 420 700 330 740" fill="none" stroke="#fb7185" stroke-width="7" stroke-linecap="round" opacity=".9"/></g>
+<text class="zone-label" x="495" y="430">PCIe GPU</text></g>
+<g class="zone" data-zone="satadata"><rect class="zone-hit" x="425" y="632" width="42" height="32" rx="12"/>
+<g class="placed-art"><path d="M446 664 C446 700 445 715 445 725" fill="none" stroke="#38bdf8" stroke-width="6" stroke-linecap="round" opacity=".9"/></g>
+<text class="zone-label" x="425" y="624">SATA</text></g>
+<g class="zone" data-zone="satapower"><rect class="zone-hit" x="488" y="700" width="36" height="36" rx="12"/>
+<g class="placed-art"><path d="M506 718 C440 760 350 760 330 745" fill="none" stroke="#facc15" stroke-width="6" stroke-linecap="round" opacity=".9"/></g>
+<text class="zone-label" x="470" y="692">SATA ENERGIA</text></g>
+<g class="zone" data-zone="frontpanel"><rect class="zone-hit" x="332" y="635" width="76" height="32" rx="12"/>
+<g class="placed-art"><path d="M408 651 C520 651 600 560 647 430" fill="none" stroke="#818cf8" stroke-width="6" stroke-linecap="round" opacity=".9"/></g>
+<text class="zone-label" x="332" y="627">FRONT PANEL</text></g>
+</svg>
       </div>
       <div class="tray" id="tray" aria-label="Peças para instalar"></div>
       <div class="sim-feed" id="simFeed"><b>Comece pela placa-mãe.</b> Confira os espaçadores do gabinete antes de parafusar — espaçador no lugar errado fecha curto atrás da placa.</div>
@@ -525,15 +411,15 @@
 </footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-<script src="script.js?v=12"></script>
-<script src="interativo.js?v=12"></script>
-<script src="professor.js?v=12"></script>
-<script src="realista.js?v=12"></script>
-<script src="efeitos.js?v=12"></script>
-<script src="motionsites.js?v=12"></script>
-<script src="minerados.js?v=12"></script>
-<script src="three.min.js?v=12"></script>
-<script src="gabinete3d.js?v=12"></script>
-<script src="monitor.js?v=12"></script>
+<script src="script.js?v=13"></script>
+<script src="interativo.js?v=13"></script>
+<script src="professor.js?v=13"></script>
+<script src="realista.js?v=13"></script>
+<script src="efeitos.js?v=13"></script>
+<script src="motionsites.js?v=13"></script>
+<script src="minerados.js?v=13"></script>
+<script src="three.min.js?v=13"></script>
+<script src="gabinete3d.js?v=13"></script>
+<script src="monitor.js?v=13"></script>
 </body>
 </html>

@@ -5,7 +5,7 @@ const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function dica(texto,tipo){try{window.dispatchEvent(new CustomEvent('professor:dica',{detail:{texto:String(texto).replace(/<[^>]+>/g,''),tipo:tipo||'dica'}}))}catch(e){}}
 /* foto real de cada peça (cabos: foto da origem/destino + selo de plugue) */
 const IMG={mobo:'img/placa-mae-real.png','cpu-amd':'img/cpu-amd.png','cpu-intel':'img/cpu-intel.png',
-cooler:'img/cooler-real.png',ram:'img/ram-real.png',gpu:'img/gpu-real.png',nvme:'img/nvme-real.png',
+cooler:'img/cooler-real.png',ram:'img/ram-vertical.png',gpu:'img/gpu-side.png',nvme:'img/nvme-real.png',
 ssd:'img/ssd-real.png',hd:'img/hd-real.png',psu:'img/fonte-real.png',fans:'img/fan-real.png',
 c24:'img/fonte-real.png',eps:'img/fonte-real.png',pciep:'img/gpu-real.png',satadata:'img/ssd-real.png',
 satapower:'img/fonte-real.png',frontpanel:'img/placa-mae-real.png'};
@@ -102,11 +102,14 @@ function placeRealImg(p,zoneEl){
   box.querySelectorAll('.sim-placed[data-part="'+p.id+'"]').forEach(e=>e.remove());
   const hit=zoneEl.querySelector('.zone-hit');if(!hit)return;
   const b=hit.getBBox();
-  const shrink={cooler:.78,'cpu-amd':.8,'cpu-intel':.8,ram:.92}[p.id]||1;const cx=b.x+b.width/2,cy=b.y+b.height/2;const spots=p.id==='fans'?[[b.x,b.y,b.width,b.height/2],[b.x,b.y+b.height/2,b.width,b.height/2]]:[[cx-b.width*shrink/2,cy-b.height*shrink/2,b.width*shrink,b.height*shrink]];
+  const shrink={cooler:.96,'cpu-amd':.92,'cpu-intel':.92}[p.id]||1;const cx=b.x+b.width/2,cy=b.y+b.height/2;
+  const spots=p.id==='fans'?[0,1,2].map(i=>[b.x,b.y+i*b.height/3,b.width,b.height/3])
+    :p.id==='ram'?[[454,230,42,178],[489,230,42,178]]
+    :[[cx-b.width*shrink/2,cy-b.height*shrink/2,b.width*shrink,b.height*shrink]];
   spots.forEach(([x,y,w,h])=>{
     const im=document.createElement('img');im.src=IMG[p.id];im.alt=p.name;
-    im.className='sim-placed'+(p.id==='ram'?' rot':'');im.dataset.part=p.id;
-    im.style.cssText=`left:${x/8}%;top:${y/5.6}%;width:${w/8}%;height:${h/5.6}%;z-index:${p.id==='cooler'?5:p.id==='gpu'?4:3}`;
+    im.className='sim-placed'+(p.id==='gpu'?' flip':'');im.dataset.part=p.id;
+    im.style.cssText=`left:${x/10}%;top:${y/10}%;width:${w/10}%;height:${h/10}%;z-index:${p.id==='cooler'?5:p.id==='gpu'?4:3}`;
     box.appendChild(im)});
 }
 $$('.zone').forEach(z=>{
@@ -378,13 +381,13 @@ renderMatch();
 /* Coordenadas % calibradas sobre img/placa-mae-crop.jpg (recorte 740x940 da foto real) */
 const ID_TARGETS=[
 ['conector de 24 pinos',94.5,26,'Borda direita da placa: o conector mais largo, alimentação principal.'],
-['EPS 8 pinos da CPU',23.5,6,'Topo da placa, perto do socket: alimenta o processador. Não confundir com PCIe.'],
-['socket do processador',55,30,'Centro-superior: onde a CPU encaixa, alinhada pela marca, sem forçar.'],
-['slots DIMM de RAM',80,30,'Quatro slots verticais à direita do socket. Dois pentes: A2 + B2.'],
-['dissipador do slot M.2 NVMe',42,51,'A placa longa acima do PCIe x16 cobre o SSD NVMe, sem cabo.'],
-['slot PCIe x16',40,57,'Slot longo reforçado onde entra a placa de vídeo, com trava na ponta.'],
-['portas SATA',69,94,'Borda inferior: ligam SSD/HD SATA à placa pelo cabo de dados.'],
-['front panel',46,95.5,'Fileira de pininhos na borda inferior: power, reset e LEDs do gabinete.']
+['EPS 8 pinos da CPU',29,6.5,'Topo da placa, perto do socket: alimenta o processador. Não confundir com PCIe.'],
+['socket do processador',54,31.5,'Centro-superior: onde a CPU encaixa, alinhada pela marca, sem forçar.'],
+['slots DIMM de RAM',81.8,30,'Quatro slots verticais à direita do socket. Dois pentes: A2 + B2.'],
+['dissipador do slot M.2 NVMe',40,50.5,'A placa longa acima do PCIe x16 cobre o SSD NVMe, sem cabo.'],
+['slot PCIe x16',40,55.5,'Slot longo reforçado onde entra a placa de vídeo, com trava na ponta.'],
+['portas SATA',70,95,'Borda inferior: ligam SSD/HD SATA à placa pelo cabo de dados.'],
+['front panel',53,95.5,'Fileira de pininhos na borda inferior: power, reset e LEDs do gabinete.']
 ];
 let idStep=0,idErrors=0,idZoomed=false;
 function setIdZoom(on,x,y){
@@ -422,12 +425,14 @@ function pickId(dot){
   }
   updateIdPrompt();
 }
-$('#idZoomBtn').addEventListener('click',()=>setIdZoom(!idZoomed,50,50));
+$('#idZoomBtn').addEventListener('click',e=>{e.stopPropagation();setIdZoom(!idZoomed,50,50)});
 $('#identifyBox').addEventListener('click',e=>{
+  if(idZoomed){setIdZoom(false);return}
   const r=$('#identifyBox').getBoundingClientRect();
   const x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100;
-  setIdZoom(!idZoomed,x,y);
+  setIdZoom(true,x,y);
 });
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&idZoomed)setIdZoom(false)});
 $('#idReset').addEventListener('click',renderIdentify);
 renderIdentify();
 })();

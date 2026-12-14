@@ -10,21 +10,21 @@ html.sim-dragging,html.sim-dragging body{overflow:hidden;overscroll-behavior:non
 .seg button.active{background:linear-gradient(90deg,var(--cyan),#0ea5e9);color:#04121f}
 html[data-theme="light"] .seg button.active{color:#fff}
 .sim-score{margin-left:auto;font-family:"JetBrains Mono",monospace;font-size:.85rem;color:var(--amber);white-space:nowrap}
-.scene-box{position:relative;margin:auto;width:min(100%,82vh);aspect-ratio:800/560;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:#05070b url('img/gabinete-real.jpg') center/cover no-repeat;box-shadow:var(--shadow);touch-action:none}
+.scene-box{position:relative;margin:auto;width:min(100%,78vh);aspect-ratio:1/1;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:#05070b url('img/gabinete-real.jpg') center/cover no-repeat;box-shadow:var(--shadow);touch-action:none}
 .scene-box svg{display:block;width:100%;height:100%;touch-action:none}
 .zone{cursor:pointer}
 .zone .zone-hit{fill:rgba(34,211,238,.06);stroke:rgba(34,211,238,.55);stroke-width:1.6;stroke-dasharray:6 5;transition:.2s}
 .zone:hover .zone-hit,.zone.hot .zone-hit{fill:rgba(34,211,238,.22);stroke:#22d3ee;stroke-width:2.6}
 .zone.done{cursor:default}
 .zone.done .zone-hit{stroke:rgba(52,211,153,0);fill:transparent;stroke-dasharray:none}
-.zone .zone-label{fill:#bfe9ff;font:700 11px "JetBrains Mono",monospace;paint-order:stroke;stroke:rgba(0,0,0,.75);stroke-width:3px;pointer-events:none}
+.zone .zone-label{fill:#bfe9ff;font:700 16px "JetBrains Mono",monospace;paint-order:stroke;stroke:rgba(0,0,0,.75);stroke-width:3px;pointer-events:none}
 .zone.done .zone-label{fill:#6ee7b7}
 .placed-art{opacity:0;transform:scale(.92);transform-origin:center;transform-box:fill-box;transition:.45s cubic-bezier(.2,1.6,.4,1);pointer-events:none}
 .zone.done .placed-art{opacity:1;transform:scale(1)}
 /* foto real da peça instalada sobre a cena — fica visível acumulando */
 .sim-placed{--r:0deg;position:absolute;z-index:3;object-fit:contain;opacity:1;pointer-events:none;filter:drop-shadow(6px 9px 8px rgba(0,0,0,.7)) contrast(1.04);animation:simSeat .5s cubic-bezier(.2,1.5,.4,1)}
-@keyframes simSeat{0%{transform:translateY(-16%) scale(1.18) rotate(var(--r));opacity:.35}100%{transform:rotate(var(--r));opacity:1}}
-.sim-placed.rot{--r:90deg;transform:rotate(90deg)}
+@keyframes simSeat{0%{transform:translateY(-16%) scale(1.18) scaleY(var(--sy,1));opacity:.35}100%{transform:scaleY(var(--sy,1));opacity:1}}
+.sim-placed.flip{--sy:-1;transform:scaleY(-1)}
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
 .shaking{animation:shake .45s}
 @keyframes fanSpin{to{transform:rotate(360deg)}}
@@ -88,11 +88,11 @@ html[data-theme="light"] .seg button.active{color:#fff}
 .hot-dot.label-left .hot-label{left:auto;right:0;transform:none}
 .hot-dot.label-right .hot-label{left:0;transform:none}
 .hot-dot.found .hot-label{display:block}
-.identify-lupa{position:absolute;right:.6rem;bottom:.6rem;z-index:3;border:1px solid var(--line);background:rgba(2,12,20,.85);color:#fff;border-radius:99px;padding:.45rem .8rem;font:700 .82rem Inter,sans-serif;cursor:pointer}
+.identify-lupa{position:absolute;right:.6rem;bottom:.6rem;z-index:10;min-height:44px;min-width:96px;border:1px solid var(--line);background:rgba(2,12,20,.85);color:#fff;border-radius:99px;padding:.45rem .8rem;font:700 .82rem Inter,sans-serif;cursor:pointer}
 @media(prefers-reduced-motion:reduce){.identify-zoom,.hot-dot{transition:none}}
 @media(max-width:640px){
  .sim-wrap{top:56px;padding:8px}
- .scene-box{width:min(100%,74vh)}
+ .scene-box{width:min(100%,72vh)}
  .match-grid{gap:.6rem}
  .match-item{font-size:.82rem;padding:.5rem .55rem}
  .match-item img{flex-basis:36px;width:36px;height:32px}
@@ -120,3 +120,5 @@ html[data-theme="light"] .seg button.active{color:#fff}
 .identify-zoom.zoomed .hot-dot:hover{transform:translate(-50%,-50%) scale(.54)}
 .identify-zoom.zoomed .hot-label{font-size:1.15rem}
 .hot-dot{width:34px;height:34px;font-size:13px}
+
+.identify-box{cursor:zoom-in}.identify-box:has(.zoomed){cursor:zoom-out}

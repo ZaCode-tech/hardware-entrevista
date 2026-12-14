@@ -8,26 +8,26 @@ function dica(texto,tipo){try{window.dispatchEvent(new CustomEvent('professor:di
 function emitState(){try{window.dispatchEvent(new CustomEvent('realista:estado',{detail:{plat,done:[...done],cables:[...cablesDone],err,total:total(),pecas:P.filter(x=>!x.plat||x.plat===plat).map(x=>({id:x.id,n:x.n,label:x.label})),cabos:C.map(x=>({id:x.id,n:x.n,label:x.label}))}}))}catch(e){}}
 /* x,y = centro final no gabinete (%), w = largura (% da cena), z = camada acima da placa */
 const P=[
-{id:'placa',n:'Placa-mãe ATX',tag:'PLACA-MÃE',img:'img/placa-mae-real.png',x:38.5,y:42.3,w:42,z:2,need:[],label:'Bandeja do gabinete',ok:'Placa parafusada nos espaçadores, I/O shield encaixado. Espaçador fora do furo = curto atrás da placa.'},
-{id:'cpu-amd',n:'CPU AMD Ryzen',tag:'CPU RYZEN',img:'img/cpu-amd.png',x:39.8,y:30.7,w:13.5,z:4,need:['placa'],plat:'amd',label:'Socket AM5',ok:'Triângulo com triângulo, CPU assentou sem força e a alavanca travou. AM5 é LGA: pinos no socket, contatos na CPU.'},
-{id:'cpu-intel',n:'CPU Intel Core',tag:'CPU INTEL',img:'img/cpu-intel.png',x:39.8,y:30.7,w:12,z:4,need:['placa'],plat:'intel',label:'Socket LGA1700',ok:'Entalhes alinhados, CPU assentou e a trava fechou sem forçar. Pino torto no LGA é prejuízo — nunca empurre.'},
-{id:'cooler',n:'Cooler + pasta',tag:'COOLER',img:'img/cooler-real.png',x:42.6,y:28.6,tx:44,ty:25,w:21,z:8,need:['cpu'],label:'Sobre a CPU',ok:'Pasta no centro, parafusos em X aos poucos, cabo no CPU_FAN. Apertar um lado só empena o contato.'},
-{id:'ram',n:'RAM 2×16GB',tag:'RAM A2+B2',img:'img/ram-real.png',x:51.3,y:29.5,w:18.5,z:5,rot:90,need:['placa'],label:'Slots A2 + B2',ok:'Dual channel em A2+B2, travas fecharam com clique. Depois ative XMP/EXPO na BIOS.'},
-{id:'gpu',n:'Placa de vídeo',tag:'GPU PCIe x16',img:'img/gpu-real.png',x:36,y:52,w:44,z:7,need:['placa'],label:'PCIe x16',ok:'GPU no PCIe x16 principal, trava fechou e bracket parafusado. Cabo do monitor vai nela, não na placa-mãe.'},
-{id:'nvme',n:'SSD NVMe M.2',tag:'NVMe M.2',img:'img/nvme-real.png',x:37,y:40,w:23,z:6,need:['placa'],label:'Slot M.2',ok:'NVMe entrou a 30°, deitou e o parafuso/dissipador prendeu. Sem forçar o conector.'},
-{id:'fonte',n:'Fonte modular',tag:'FONTE',img:'img/fonte-real.png',x:23.5,y:75.5,w:24,z:6,need:[],label:'Baia da fonte',ok:'Fonte com ventoinha para baixo, parafusada atrás. Nunca misture cabos modulares de outra fonte.'},
-{id:'ssd',n:'SSD SATA 2.5"',tag:'SSD SATA',img:'img/ssd-real.png',x:45,y:75.5,w:11.5,z:6,need:[],label:'Baia 2.5"',ok:'SSD parafusado na baia. Falta cabo de dados SATA e energia SATA — etapa de cabos.'},
-{id:'hd',n:'HD 3.5"',tag:'HD 3.5"',img:'img/hd-real.png',x:57.5,y:75.5,w:11.5,z:6,need:[],label:'Baia 3.5"',ok:'HD preso sem folga para não vibrar. Dados + energia SATA na etapa de cabos.'},
-{id:'fan',n:'Fans do gabinete',tag:'FANS',img:'img/fan-real.png',x:61.5,y:39.5,w:13.5,z:3,need:['placa'],label:'Frente do gabinete',ok:'Fans frontais puxando ar para dentro; traseiro/topo expulsando. Fluxo: frente entra, trás sai.'}];
+{id:'placa',n:'Placa-mãe ATX',tag:'PLACA-MÃE',img:'img/placa-mae-real.png',x:35.8,y:42.1,w:42.5,z:2,need:[],label:'Bandeja do gabinete',ok:'Placa parafusada nos espaçadores, I/O shield encaixado. Espaçador fora do furo = curto atrás da placa.'},
+{id:'cpu-amd',n:'CPU AMD Ryzen',tag:'CPU RYZEN',img:'img/cpu-amd.png',x:37.4,y:32.6,w:8.5,z:4,need:['placa'],plat:'amd',label:'Socket AM5',ok:'Triângulo com triângulo, CPU assentou sem força e a alavanca travou. AM5 é LGA: pinos no socket, contatos na CPU.'},
+{id:'cpu-intel',n:'CPU Intel Core',tag:'CPU INTEL',img:'img/cpu-intel.png',x:37.4,y:32.6,w:8.5,z:4,need:['placa'],plat:'intel',label:'Socket LGA1700',ok:'Entalhes alinhados, CPU assentou e a trava fechou sem forçar. Pino torto no LGA é prejuízo — nunca empurre.'},
+{id:'cooler',n:'Cooler + pasta',tag:'COOLER',img:'img/cooler-real.png',x:37.4,y:32.6,w:18.5,z:8,need:['cpu'],label:'Sobre a CPU',ok:'Pasta no centro, parafusos em X aos poucos, cabo no CPU_FAN. Apertar um lado só empena o contato.'},
+{id:'ram',n:'RAM 2×16GB',tag:'RAM A2+B2',img:'img/ram-vertical.png',x:49.3,y:31.9,w:4.2,z:5,need:['placa'],label:'Slots A2 + B2',ok:'Dual channel em A2+B2, travas fecharam com clique. Depois ative XMP/EXPO na BIOS.'},
+{id:'gpu',n:'Placa de vídeo',tag:'GPU PCIe x16',img:'img/gpu-side.png',x:35.5,y:50.2,w:37,flip:1,z:7,need:['placa'],label:'PCIe x16',ok:'GPU no PCIe x16 principal, trava fechou e bracket parafusado. Cabo do monitor vai nela, não na placa-mãe.'},
+{id:'nvme',n:'SSD NVMe M.2',tag:'NVMe M.2',img:'img/nvme-real.png',x:32,y:42.4,w:14,z:6,need:['placa'],label:'Slot M.2',ok:'NVMe entrou a 30°, deitou e o parafuso/dissipador prendeu. Sem forçar o conector.'},
+{id:'fonte',n:'Fonte modular',tag:'FONTE',img:'img/fonte-real.png',x:22,y:74,w:20,z:6,need:[],label:'Baia da fonte',ok:'Fonte com ventoinha para baixo, parafusada atrás. Nunca misture cabos modulares de outra fonte.'},
+{id:'ssd',n:'SSD SATA 2.5"',tag:'SSD SATA',img:'img/ssd-real.png',x:45,y:75.5,w:10,z:6,need:[],label:'Baia 2.5"',ok:'SSD parafusado na baia. Falta cabo de dados SATA e energia SATA — etapa de cabos.'},
+{id:'hd',n:'HD 3.5"',tag:'HD 3.5"',img:'img/hd-real.png',x:57,y:75.5,w:10.5,z:6,need:[],label:'Baia 3.5"',ok:'HD preso sem folga para não vibrar. Dados + energia SATA na etapa de cabos.'},
+{id:'fan',n:'Fans do gabinete',tag:'FANS',img:'img/fan-real.png',x:61.5,y:37.5,w:11.5,z:3,need:['placa'],label:'Frente do gabinete',ok:'Fans frontais puxando ar para dentro; traseiro/topo expulsando. Fluxo: frente entra, trás sai.'}];
 const C=[
-{id:'c24',n:'24 pinos',from:[31,65],to:[55.5,32],need:['fonte','placa'],label:'ATX 24 pinos',col:'#e2e8f0',ok:'24 pinos encaixado até o clique da trava. É o cabo mais grosso da fonte.'},
-{id:'ceps',n:'EPS 4+4 CPU',from:[23,64.5],to:[27,20.5],need:['fonte','placa'],label:'EPS 8 pinos',col:'#f59e0b',ok:'EPS 4+4 no topo da placa. Não confunda com PCIe 6+2 da GPU: encaixe e pinagem diferem.'},
-{id:'cgpu',n:'PCIe 6+2 GPU',from:[35.5,68.5],to:[52,44.5],need:['fonte','gpu'],label:'Energia da GPU',col:'#fb7185',ok:'PCIe 6+2 na placa de vídeo até travar. Sem ele: sem vídeo ou PC desligando em jogo.'},
-{id:'csatap',n:'SATA energia',from:[38.5,72],to:[48,68.5],need:['fonte','ssd'],label:'Energia SATA',col:'#facc15',ok:'Energia SATA (15 pinos, conector largo) no SSD/HD.'},
-{id:'csatad',n:'SATA dados',from:[55,59.5],to:[42,68.5],need:['placa','ssd'],label:'Dados SATA',col:'#38bdf8',ok:'Dados SATA (7 pinos, cabo fino) da placa ao SSD. Porta SATA pode ser desativada por M.2 — confira o manual.'},
-{id:'cfan',n:'CPU_FAN',from:[48.5,23.5],to:[52.5,19.5],need:['cooler'],label:'CPU_FAN',col:'#22d3ee',ok:'Cooler no CPU_FAN: a placa monitora rotação e avisa se parar.'},
-{id:'ccha',n:'CHA_FAN',from:[61.5,57],to:[54,58.5],need:['fan'],label:'CHA_FAN',col:'#2dd4bf',ok:'Fans do gabinete no CHA_FAN, curva controlada pela BIOS.'},
-{id:'cfp',n:'Front panel',from:[63,64],to:[38,65.5],need:['placa'],label:'Front panel',col:'#a5b4fc',ok:'Power SW, Reset, LEDs conforme manual. Polaridade só importa nos LEDs.'}];
+{id:'c24',n:'24 pinos',from:[32,68],to:[54.7,29.8],need:['fonte','placa'],label:'ATX 24 pinos',col:'#e2e8f0',ok:'24 pinos encaixado até o clique da trava. É o cabo mais grosso da fonte.'},
+{id:'ceps',n:'EPS 4+4 CPU',from:[20,66],to:[26.8,19.8],need:['fonte','placa'],label:'EPS 8 pinos',col:'#f59e0b',ok:'EPS 4+4 no topo da placa. Não confunda com PCIe 6+2 da GPU: encaixe e pinagem diferem.'},
+{id:'cgpu',n:'PCIe 6+2 GPU',from:[34,68],to:[52,46],need:['fonte','gpu'],label:'Energia da GPU',col:'#fb7185',ok:'PCIe 6+2 na placa de vídeo até travar. Sem ele: sem vídeo ou PC desligando em jogo.'},
+{id:'csatap',n:'SATA energia',from:[36,72],to:[49.5,72],need:['fonte','ssd'],label:'Energia SATA',col:'#facc15',ok:'Energia SATA (15 pinos, conector largo) no SSD/HD.'},
+{id:'csatad',n:'SATA dados',from:[44.3,65],to:[41,72],need:['placa','ssd'],label:'Dados SATA',col:'#38bdf8',ok:'Dados SATA (7 pinos, cabo fino) da placa ao SSD. Porta SATA pode ser desativada por M.2 — confira o manual.'},
+{id:'cfan',n:'CPU_FAN',from:[43,24],to:[51,19.8],need:['cooler'],label:'CPU_FAN',col:'#22d3ee',ok:'Cooler no CPU_FAN: a placa monitora rotação e avisa se parar.'},
+{id:'ccha',n:'CHA_FAN',from:[63,56],to:[40.9,65.1],need:['fan'],label:'CHA_FAN',col:'#2dd4bf',ok:'Fans do gabinete no CHA_FAN, curva controlada pela BIOS.'},
+{id:'cfp',n:'Front panel',from:[63,63],to:[37,65.4],need:['placa'],label:'Front panel',col:'#a5b4fc',ok:'Power SW, Reset, LEDs conforme manual. Polaridade só importa nos LEDs.'}];
 let plat='amd',done=new Set(),err=0,sel=null,cablesDone=new Set();
 const stage=$('#realStage'),tray=$('#realTray'),feed=$('#realFeed'),inner=$('#realInner');
 if(!stage||!tray||!feed||!inner)return;
@@ -90,13 +90,17 @@ function validate(id,targetId){const p=P.find(x=>x.id===id);if(!p||done.has(id))
 function placePiece(p){ /* a peça FICA visível no gabinete, acumulando com as outras */
  if(p.id==='placa'){$('#realBoard').classList.add('on')}
  else if(p.id==='fan'){ /* dois fans frontais empilhados */
-  [30,49].forEach(y=>{const im=document.createElement('img');im.src=p.img;im.alt=p.n;
+  [28,47].forEach(y=>{const im=document.createElement('img');im.src=p.img;im.alt=p.n;
    im.className='real-piece';im.dataset.piece=p.id;
    im.style.cssText='left:'+p.x+'%;top:'+y+'%;width:'+p.w+'%;z-index:'+p.z;
    inner.appendChild(im)})}
+ else if(p.id==='ram'){[47.5,51].forEach(x=>{const im=document.createElement('img');im.src=p.img;im.alt=p.n;
+   im.className='real-piece';im.dataset.piece=p.id;
+   im.style.cssText='left:'+x+'%;top:'+p.y+'%;width:'+p.w+'%;z-index:'+p.z;
+   inner.appendChild(im)})}
  else{const im=document.createElement('img');im.src=p.img;im.alt=p.n;
   im.className='real-piece';im.dataset.piece=p.id;
-  im.style.cssText='left:'+p.x+'%;top:'+p.y+'%;width:'+p.w+'%;z-index:'+p.z+';--rot:'+(p.rot||0)+'deg';
+  im.style.cssText='left:'+p.x+'%;top:'+p.y+'%;width:'+p.w+'%;z-index:'+p.z+';--rot:'+(p.rot||0)+'deg;--sy:'+(p.flip?-1:1);
   inner.appendChild(im)}
  const tag=document.createElement('span');tag.className='real-piece-tag';tag.dataset.piece=p.id;
  tag.textContent='✓ '+p.tag;
