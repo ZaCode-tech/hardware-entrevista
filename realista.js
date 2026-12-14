@@ -141,7 +141,7 @@ function drawCable(c){const svg=$('#realCables');const ns='http://www.w3.org/200
   svg.appendChild(path);
   if(!REDUCED)requestAnimationFrame(()=>{path.style.transition='stroke-dashoffset .8s ease';path.style.strokeDashoffset='0'})});
  const plug=document.createElement('div');plug.className='real-plug fitted';plug.dataset.fitted=c.id;
- plug.style.left=c.to[0]+'%';plug.style.top=c.to[1]+'%';plug.textContent='▣ '+c.n;
+ plug.style.left=c.to[0]+'%';plug.style.top=c.to[1]+'%';plug.textContent='✓';plug.title=c.n+' conectado';
  inner.appendChild(plug);}
 function plugs(){inner.querySelectorAll('.real-plug[data-drag]').forEach(e=>e.remove());
  C.filter(c=>!cablesDone.has(c.id)&&c.need.every(n=>done.has(n))).forEach(c=>{

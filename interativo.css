@@ -10,7 +10,7 @@ html.sim-dragging,html.sim-dragging body{overflow:hidden;overscroll-behavior:non
 .seg button.active{background:linear-gradient(90deg,var(--cyan),#0ea5e9);color:#04121f}
 html[data-theme="light"] .seg button.active{color:#fff}
 .sim-score{margin-left:auto;font-family:"JetBrains Mono",monospace;font-size:.85rem;color:var(--amber);white-space:nowrap}
-.scene-box{position:relative;margin:auto;width:min(100%,82vh);aspect-ratio:800/560;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:radial-gradient(900px 500px at 20% 0%,#12314d 0%,#070b12 60%);box-shadow:var(--shadow);touch-action:none}
+.scene-box{position:relative;margin:auto;width:min(100%,82vh);aspect-ratio:800/560;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:#05070b url('img/gabinete-real.jpg') center/cover no-repeat;box-shadow:var(--shadow);touch-action:none}
 .scene-box svg{display:block;width:100%;height:100%;touch-action:none}
 .zone{cursor:pointer}
 .zone .zone-hit{fill:rgba(34,211,238,.06);stroke:rgba(34,211,238,.55);stroke-width:1.6;stroke-dasharray:6 5;transition:.2s}
@@ -107,3 +107,16 @@ html[data-theme="light"] .seg button.active{color:#fff}
  .fan-blades,.rgb,.shaking,.sim-placed{animation:none}
  .placed-art,.part,.choice,.drag-ghost.flying,.progress-line span{transition:none}
 }
+
+/* v12: sem blueprint desenhado — foto real do gabinete aberto; só alvos tracejados */
+#scene>rect,#scene>text,#scene>circle{display:none}
+.zone .placed-art>*{display:none}
+.zone .placed-art path{display:block}
+.zone .zone-label{opacity:0;transition:opacity .2s}
+.zone:hover .zone-label,.zone.hot .zone-label{opacity:1}
+.zone .zone-hit{fill:rgba(34,211,238,.04);stroke:rgba(34,211,238,.35)}
+/* identify: ponto tamanho fixo mesmo no zoom (contra-escala) */
+.identify-zoom.zoomed .hot-dot{transform:translate(-50%,-50%) scale(.48)}
+.identify-zoom.zoomed .hot-dot:hover{transform:translate(-50%,-50%) scale(.54)}
+.identify-zoom.zoomed .hot-label{font-size:1.15rem}
+.hot-dot{width:34px;height:34px;font-size:13px}

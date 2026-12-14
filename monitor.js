@@ -49,7 +49,7 @@ const PECAS=[
  ['hdmi','Cabo HDMI / vídeo','img/gpu-real.png','onde está plugado?'],
  ['pcie','Cabo PCIe da GPU','img/fonte-real.png','energia da placa de vídeo'],
  ['eps','Cabo EPS da CPU','img/fonte-real.png','topo da placa-mãe'],
- ['frontpanel','Front panel / power','img/gabinete-real.png','fiozinhos PWR SW'],
+ ['frontpanel','Front panel / power','img/pc-montado.jpg','fiozinhos PWR SW'],
  ['nvme','SSD NVMe','img/nvme-real.png','slot M.2 e boot'],
  ['gpu','Placa de vídeo','img/gpu-real.png','slot PCIe x16'],
  ['fonte','Fonte / chave','img/fonte-real.png','chave I/O atrás']

@@ -102,7 +102,7 @@ function placeRealImg(p,zoneEl){
   box.querySelectorAll('.sim-placed[data-part="'+p.id+'"]').forEach(e=>e.remove());
   const hit=zoneEl.querySelector('.zone-hit');if(!hit)return;
   const b=hit.getBBox();
-  const spots=p.id==='fans'?[[b.x,b.y,b.width,b.height/2],[b.x,b.y+b.height/2,b.width,b.height/2]]:[[b.x,b.y,b.width,b.height]];
+  const shrink={cooler:.78,'cpu-amd':.8,'cpu-intel':.8,ram:.92}[p.id]||1;const cx=b.x+b.width/2,cy=b.y+b.height/2;const spots=p.id==='fans'?[[b.x,b.y,b.width,b.height/2],[b.x,b.y+b.height/2,b.width,b.height/2]]:[[cx-b.width*shrink/2,cy-b.height*shrink/2,b.width*shrink,b.height*shrink]];
   spots.forEach(([x,y,w,h])=>{
     const im=document.createElement('img');im.src=IMG[p.id];im.alt=p.name;
     im.className='sim-placed'+(p.id==='ram'?' rot':'');im.dataset.part=p.id;
@@ -377,14 +377,14 @@ renderMatch();
 /* ===== Mini-jogo: identificar conectores (foto real) ===== */
 /* Coordenadas % calibradas sobre img/placa-mae-crop.jpg (recorte 740x940 da foto real) */
 const ID_TARGETS=[
-['conector de 24 pinos',94,28,'Borda direita da placa: o conector mais largo, alimentação principal.'],
-['EPS 8 pinos da CPU',25,7.5,'Topo da placa, perto do socket: alimenta o processador. Não confundir com PCIe.'],
+['conector de 24 pinos',94.5,26,'Borda direita da placa: o conector mais largo, alimentação principal.'],
+['EPS 8 pinos da CPU',23.5,6,'Topo da placa, perto do socket: alimenta o processador. Não confundir com PCIe.'],
 ['socket do processador',55,30,'Centro-superior: onde a CPU encaixa, alinhada pela marca, sem forçar.'],
 ['slots DIMM de RAM',80,30,'Quatro slots verticais à direita do socket. Dois pentes: A2 + B2.'],
 ['dissipador do slot M.2 NVMe',42,51,'A placa longa acima do PCIe x16 cobre o SSD NVMe, sem cabo.'],
 ['slot PCIe x16',40,57,'Slot longo reforçado onde entra a placa de vídeo, com trava na ponta.'],
 ['portas SATA',69,94,'Borda inferior: ligam SSD/HD SATA à placa pelo cabo de dados.'],
-['front panel',48,94,'Fileira de pininhos na borda inferior: power, reset e LEDs do gabinete.']
+['front panel',46,95.5,'Fileira de pininhos na borda inferior: power, reset e LEDs do gabinete.']
 ];
 let idStep=0,idErrors=0,idZoomed=false;
 function setIdZoom(on,x,y){
@@ -416,7 +416,7 @@ function pickId(dot){
     feed.innerHTML=`<b>✓ ${t[0]}.</b> ${t[3]}${idStep===8?` <b>Identificou os 8 conectores</b> com ${idErrors} erro(s). Isso é leitura de placa-mãe de técnico.`:' Toque em 🔍 Voltar e ache o próximo.'}`;
     dica(feed.innerHTML,'acerto');
   }else{
-    idErrors++;dot.classList.add('shaking');setTimeout(()=>dot.classList.remove('shaking'),500);
+    idErrors++;setIdZoom(false);dot.classList.add('shaking');setTimeout(()=>dot.classList.remove('shaking'),500);
     feed.innerHTML=`<b>✗ Não é esse.</b> Procure: ${ID_TARGETS[idStep][0]}.`;
     dica(feed.innerHTML,'erro');
   }
@@ -426,7 +426,7 @@ $('#idZoomBtn').addEventListener('click',()=>setIdZoom(!idZoomed,50,50));
 $('#identifyBox').addEventListener('click',e=>{
   const r=$('#identifyBox').getBoundingClientRect();
   const x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100;
-  if(!idZoomed)setIdZoom(true,x,y);
+  setIdZoom(!idZoomed,x,y);
 });
 $('#idReset').addEventListener('click',renderIdentify);
 renderIdentify();

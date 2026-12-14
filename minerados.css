@@ -79,6 +79,6 @@ html.mn-reduced .mn-wave.talking i{animation:none;height:45%}
  .mn-wave.talking i{height:45%}
 }
 /* POST dentro do sticky: cena encolhe pra cena+bandeja+feed seguirem na mesma tela */
-.real-wrap:has(.mn-post) .real-stage{width:min(100%,50vh,720px)}
-@media(max-width:640px){.real-wrap:has(.mn-post) .real-stage{width:min(100%,44vh)}}
+.real-wrap:has(.mn-post) .real-stage{width:min(100%,62vh,820px)}
+@media(max-width:640px){.real-wrap:has(.mn-post) .real-stage{width:min(100%,52vh)}}
 @media(max-height:560px){.real-wrap:has(.mn-post) .real-stage{width:min(100%,38vh)}}
