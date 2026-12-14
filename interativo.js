@@ -393,9 +393,15 @@ let idStep=0,idErrors=0,idZoomed=false;
 const ID_SCALE=2.1;
 function setIdZoom(on,x,y){
   idZoomed=on;const z=$('#identifyZoom'),btn=$('#idZoomBtn');
-  /* centra o ponto na caixa: translate em % da própria caixa + scale com origem 0 0.
-     transform-origin sozinho só fixa o ponto no lugar, não enquadra. */
-  z.style.transform=on?`translate(${50-ID_SCALE*(x??50)}%,${50-ID_SCALE*(y??50)}%) scale(${ID_SCALE})`:'';
+  /* Centra o ponto na caixa: translate em % da própria caixa + scale com origem 0 0.
+     Pan com clamp: a foto ampliada (ID_SCALE*100%) precisa COBRIR a caixa inteira,
+     senão ponto de borda (24 pinos x=94.5, SATA/front panel y=95, EPS y=6.5)
+     deixa faixa preta/vazia. Translate válido: [100-ID_SCALE*100, 0] nos dois eixos.
+     O marcador mora dentro de #identifyZoom, então segue o mesmo transform e
+     continua sobre o conector real mesmo quando o clamp tira o ponto do centro. */
+  const clampPan=v=>Math.max(100-ID_SCALE*100,Math.min(0,v));
+  const px=Math.max(0,Math.min(100,x??50)),py=Math.max(0,Math.min(100,y??50));
+  z.style.transform=on?`translate(${clampPan(50-ID_SCALE*px)}%,${clampPan(50-ID_SCALE*py)}%) scale(${ID_SCALE})`:'';
   z.classList.toggle('zoomed',on);
   btn.textContent=on?'🔍 Voltar':'🔍 Zoom';
   btn.setAttribute('aria-pressed',on?'true':'false');
@@ -416,15 +422,17 @@ function updateIdPrompt(){
   $('#idPrompt').textContent=idStep<8?`Clique em: ${ID_TARGETS[idStep][0]}`:'Placa dominada! 🎉';
 }
 function pickId(dot){
-  /* tocar no ponto já achado (centrado no zoom) volta — igual ao botão Voltar */
+  /* tocar no ponto já achado durante um zoom manual volta — igual ao botão Voltar */
   if(dot.classList.contains('found')){if(idZoomed)setIdZoom(false);return}
   if(idStep>=8)return;
   const feed=$('#idFeed');feed.hidden=false;
   const t=ID_TARGETS[+dot.dataset.i];
   if(+dot.dataset.i===idStep){
     dot.classList.add('found');idStep++;
-    setIdZoom(true,t[1],t[2]);
-    feed.innerHTML=`<b>✓ ${t[0]}.</b> ${t[3]}${idStep===8?` <b>Identificou os 8 conectores</b> com ${idErrors} erro(s). Isso é leitura de placa-mãe de técnico.`:' Toque em 🔍 Voltar e ache o próximo.'}`;
+    /* Acerto volta sozinho p/ placa inteira, sem zoom: o marcador+rótulo ficam
+       visíveis no conector e o próximo ponto já está na tela (sem tocar em Voltar). */
+    setIdZoom(false);
+    feed.innerHTML=`<b>✓ ${t[0]}.</b> ${t[3]}${idStep===8?` <b>Identificou os 8 conectores</b> com ${idErrors} erro(s). Isso é leitura de placa-mãe de técnico.`:' Ache o próximo na placa inteira.'}`;
     dica(feed.innerHTML,'acerto');
   }else{
     idErrors++;dot.classList.add('shaking');setTimeout(()=>dot.classList.remove('shaking'),500);

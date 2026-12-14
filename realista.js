@@ -17,7 +17,7 @@ const P=[
 {id:'cooler',n:'Cooler + pasta',tag:'COOLER',tl:'Sobre a CPU',img:'img/cooler-real.png',x:37.4,y:32.6,w:18.5,z:8,tx:37.4,ty:32.6,lab:'left',tagx:37.4,tagy:19.8,need:['cpu'],label:'Sobre a CPU',ok:'Pasta no centro, parafusos em X aos poucos, cabo no CPU_FAN. Apertar um lado só empena o contato.'},
 {id:'ram',n:'RAM 2×16GB',tag:'RAM',tl:'RAM A2+B2',img:'img/ram-vertical.png',x:49.3,y:31.9,w:4.2,z:5,tx:49.3,ty:31.9,lab:'up',tagx:49.3,tagy:42.8,need:['placa'],label:'Slots A2 + B2',ok:'Dual channel em A2+B2, travas fecharam com clique. Depois ative XMP/EXPO na BIOS.'},
 {id:'gpu',n:'Placa de vídeo',tag:'GPU',tl:'PCIe x16',img:'img/gpu-side.png',x:35.5,y:50.2,w:37,flip:1,z:7,tx:30,ty:52,lab:'down',tagx:28,tagy:56.5,need:['placa'],label:'PCIe x16',ok:'GPU no PCIe x16 principal, trava fechou e bracket parafusado. Cabo do monitor vai nela, não na placa-mãe.'},
-{id:'nvme',n:'SSD NVMe M.2',tag:'NVMe',tl:'M.2 NVMe',img:'img/nvme-real.png',x:29,y:44.2,w:13,z:9,tx:29,ty:44.2,lab:'left',tagx:20,tagy:44.2,need:['placa'],label:'Slot M.2',ok:'NVMe entrou a 30°, deitou e o parafuso/dissipador prendeu. Sem forçar o conector.'},
+{id:'nvme',n:'SSD NVMe M.2',tag:'NVMe',tl:'M.2 NVMe',img:'img/nvme-real.png',x:29,y:44.2,w:13,z:9,tx:29,ty:44.2,lab:'left',tagx:17.5,tagy:40.5,need:['placa'],label:'Slot M.2',ok:'NVMe entrou a 30°, deitou e o parafuso/dissipador prendeu. Sem forçar o conector.'},
 {id:'fonte',n:'Fonte modular',tag:'FONTE',tl:'Fonte',img:'img/fonte-real.png',x:20,y:75,w:19,z:8,tx:20,ty:75,lab:'down',tagx:20,tagy:83.8,need:[],label:'Baia da fonte',ok:'Fonte com ventoinha para baixo, parafusada atrás. Nunca misture cabos modulares de outra fonte.'},
 {id:'ssd',n:'SSD SATA 2.5"',tag:'SSD',tl:'SSD 2.5"',img:'img/ssd-real.png',x:43.5,y:75.5,w:10,z:8,tx:43.5,ty:72,lab:'left',tagx:42.5,tagy:83.8,need:[],label:'Baia 2.5"',ok:'SSD parafusado na baia. Falta cabo de dados SATA e energia SATA — etapa de cabos.'},
 {id:'hd',n:'HD 3.5"',tag:'HD',tl:'HD 3.5"',img:'img/hd-real.png',x:55.5,y:75.5,w:10.5,z:8,tx:55.5,ty:72,lab:'up',tagx:56.5,tagy:83.8,need:[],label:'Baia 3.5"',ok:'HD preso sem folga para não vibrar. Dados + energia SATA na etapa de cabos.'},
@@ -137,8 +137,8 @@ function flyInstall(id,targetId,fromRect){const p=P.find(x=>x.id===id);if(!p)ret
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
   ghost.style.width=(sr.width*p.w/100)+'px';
   ghost.style.left=(sr.left+sr.width*p.x/100)+'px';
-  ghost.style.top=(sr.top+sr.height*p.y/100+ghost.offsetHeight*.22)+'px';
-  ghost.style.transform='translate(-50%,-72%) rotate('+(p.rot||0)+'deg)'}));
+  ghost.style.top=(sr.top+sr.height*p.y/100+ghost.offsetHeight*.46)+'px';
+  ghost.style.transform='translate(-50%,-96%) rotate('+(p.rot||0)+'deg)'}));
  setTimeout(()=>{ghost.remove();lockScroll(false);commitInstall(p)},470);}
 function cablePath(c){const pts=[c.origin||c.from,...(c.via||[]),c.to];
  let d='M '+pts[0][0]+' '+pts[0][1];
@@ -205,7 +205,9 @@ function startDrag(e,p){if(done.has(p.id))return;ensureVisible();
   ghost.style.left=ev.clientX+'px';ghost.style.top=ev.clientY+'px';
   const hot=closestTarget(ev,'.real-target[data-id]');
   inner.querySelectorAll('.real-target').forEach(t=>t.classList.toggle('hot',t===hot));
-  ghost.style.width=hot?'136px':'104px'};
+  ghost.style.width=hot?'136px':'104px';
+  /* sobre o M.2 a peça arrastada fica translúcida: o rótulo continua legível */
+  ghost.style.opacity=(hot&&hot.dataset.id==='nvme')?'.3':'1'};
  const up=ev=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);
   removeEventListener('pointercancel',up);
   if(locked)lockScroll(false);

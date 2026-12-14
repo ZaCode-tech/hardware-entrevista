@@ -60,39 +60,40 @@ let renderer; try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
 if(!renderer.getContext||!renderer.getContext())throw new Error('WebGL sem contexto neste navegador');
 renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback(new Error('contexto WebGL perdido'));});
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;
+renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;
 stage.appendChild(renderer.domElement);
-const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x05090f,16,30);
+const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x05090f,11,22);
 const camera=new THREE.PerspectiveCamera(42,1,.1,100);
-scene.add(new THREE.HemisphereLight(0xffffff,0x334155,1.05));scene.add(new THREE.AmbientLight(0xffffff,.55));
-const key=new THREE.DirectionalLight(0xffffff,.72);key.position.set(4,8,7);key.castShadow=false;scene.add(key);
-const interior=new THREE.PointLight(0xfff2df,1.15,9);interior.position.set(.2,3.6,2.4);scene.add(interior);
-const interior2=new THREE.PointLight(0xdbeafe,.65,7);interior2.position.set(-1.4,1.6,1.9);scene.add(interior2);
-const fill=new THREE.PointLight(0x9fd8ff,.55,15);fill.position.set(-4,4,5);scene.add(fill);
+scene.add(new THREE.HemisphereLight(0xdfeaff,0x1e293b,.5));scene.add(new THREE.AmbientLight(0xffffff,.14));
+const key=new THREE.DirectionalLight(0xffffff,.85);key.position.set(4,8,7);key.castShadow=false;scene.add(key);
+const interior=new THREE.PointLight(0xfff2df,.85,7);interior.position.set(.3,3.8,.55);scene.add(interior);
+const interior2=new THREE.PointLight(0xdbeafe,.4,6);interior2.position.set(-1.4,1.6,.55);scene.add(interior2);
+const fill=new THREE.PointLight(0x9fd8ff,.3,15);fill.position.set(-4,4,5);scene.add(fill);
 const rgbLight=new THREE.PointLight(0xff00cc,0,11);rgbLight.position.set(0,2.6,1.8);scene.add(rgbLight);
-const floor=new THREE.Mesh(new THREE.CircleGeometry(5.2,48),new THREE.MeshStandardMaterial({color:0x0a1420,roughness:.35,metalness:.25}));
+const floor=new THREE.Mesh(new THREE.CircleGeometry(4.6,48),new THREE.MeshStandardMaterial({color:0x08111c,roughness:.5,metalness:.2}));
 floor.rotation.x=-Math.PI/2;floor.position.y=-.02;floor.receiveShadow=true;scene.add(floor);
 const texLoader=new THREE.TextureLoader();
 function tex(p){const t=texLoader.load(p);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t;}
-const white=new THREE.MeshStandardMaterial({color:0xc9d2da,roughness:.68,metalness:.04});
-const shroudMat=new THREE.MeshStandardMaterial({color:0xb7c1cb,roughness:.72,metalness:.05});
+const white=new THREE.MeshStandardMaterial({color:0xb4bfc9,roughness:.55,metalness:.08});
+const shroudMat=new THREE.MeshStandardMaterial({color:0x99a5b1,roughness:.65,metalness:.06});
 const dark=new THREE.MeshStandardMaterial({color:0x151b23,roughness:.55,metalness:.35});
-const glass=new THREE.MeshPhysicalMaterial({color:0xeaf6ff,transparent:true,opacity:.07,roughness:.05,metalness:0,side:THREE.DoubleSide,depthWrite:false});
+const glass=new THREE.MeshPhysicalMaterial({color:0xcfe4f2,transparent:true,opacity:.08,roughness:.08,metalness:0,clearcoat:.6,clearcoatRoughness:.25,side:THREE.FrontSide,depthWrite:false,depthTest:true});
+function asGlass(m){m.castShadow=false;m.receiveShadow=false;m.renderOrder=20;return m;} /* vidro por último, sem escrever depth: peças/RGB atrás aparecem */
 function box(w,h,d,mat,x,y,z,parent){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;(parent||scene).add(m);return m;}
-function texBox(w,h,d,img,x,y,z,face,parent){const t=tex(img);const side=new THREE.MeshStandardMaterial({color:0x39434f,roughness:.6,metalness:.08});
- const front=new THREE.MeshStandardMaterial({map:t,emissive:0x8a8a8a,emissiveMap:t,roughness:.58,metalness:0,transparent:/\.png$/.test(img),alphaTest:/\.png$/.test(img)?.08:0});
+function texBox(w,h,d,img,x,y,z,face,parent){const t=tex(img);const side=new THREE.MeshStandardMaterial({color:0x2b333d,roughness:.6,metalness:.08});
+ const front=new THREE.MeshStandardMaterial({map:t,emissive:0x2e2e2e,emissiveMap:t,roughness:.58,metalness:0,transparent:/\.png$/.test(img),alphaTest:/\.png$/.test(img)?.08:0});
  let mats=[side,side,side,side,front,side];if(face==='top')mats=[side,side,front,side,side,side];if(face==='back')mats=[side,side,side,side,side,front];if(face==='topside')mats=[side,side,front,side,front,side];
- const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mats);m.position.set(x||0,y||0,z||0);m.castShadow=true;m.receiveShadow=true;(parent||scene).add(m);return m;}
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mats);m.position.set(x||0,y||0,z||0);m.castShadow=true;m.receiveShadow=true;if(/\.png$/.test(img))m.renderOrder=2;(parent||scene).add(m);return m;}
 /* gabinete: x trás(-)..frente(+), z fundo(-)..vidro lateral(+) */
 const W=4.3,H=4.7,D=2.15,caseG=new THREE.Group();scene.add(caseG);
-box(W-.15,H-.25,.08,new THREE.MeshStandardMaterial({color:0xaeb9c4,roughness:.7,metalness:.05}),0,H/2,-D/2+.12,caseG);
+box(W-.15,H-.25,.08,new THREE.MeshStandardMaterial({color:0x87939f,roughness:.7,metalness:.05}),0,H/2,-D/2+.12,caseG);
 box(W-.35,.07,D-.5,shroudMat,0,.87,-.08,caseG);box(.85,.82,.07,shroudMat,.12,.46,.72,caseG);box(1.55,.82,.07,shroudMat,-1.18,.46,-.88,caseG);
 box(W,.1,D,white,0,H,0,caseG);box(W,.12,D,white,0,.02,0,caseG);
 box(.1,H,.55,white,W/2,H/2,-D/2+.28,caseG);box(.08,H,D,white,-W/2,H/2,0,caseG);
-const glassFront=box(.035,H-.35,D-.6,glass,W/2,H/2,.28,caseG);glassFront.castShadow=false;
+const glassFront=asGlass(box(.035,H-.35,D-.6,glass,W/2,H/2,.28,caseG));
 /* tampa lateral com dobradiça na traseira (grupo pivot) */
 const lid=new THREE.Group();lid.position.set(-W/2,0,D/2);caseG.add(lid);
-const lidGlass=box(W-.25,H-.35,.035,glass,W/2,H/2,0,lid);lidGlass.castShadow=false;
+const lidGlass=asGlass(box(W-.25,H-.35,.035,glass,W/2,H/2,0,lid));
 box(W,.12,.1,white,W/2,H,0,lid);box(W,.14,.1,white,W/2,.08,0,lid);
 box(.12,H,.1,white,.06,H/2,0,lid);box(.12,H,.1,white,W-.06,H/2,0,lid);
 const lidHandle=box(.08,.5,.14,dark,W-.18,H/2,.08,lid);
@@ -113,7 +114,7 @@ const fans=[];
 function makeFan(r){const g=new THREE.Group();
  g.add(new THREE.Mesh(new THREE.TorusGeometry(r,r*.13,12,42),new THREE.MeshStandardMaterial({color:0xf4f7fa,roughness:.35,emissive:0x111111})));
  const disc=new THREE.Mesh(new THREE.CircleGeometry(r*.96,40),new THREE.MeshStandardMaterial({map:tex('img/fan-real.png'),transparent:true,side:THREE.DoubleSide,emissive:0x222222,emissiveIntensity:.25}));
- g.add(disc);fans.push(disc);return g;}
+ disc.renderOrder=3;g.add(disc);fans.push(disc);return g;}
 /* ===== itens instaláveis (montagem livre, só pré-requisitos físicos) ===== */
 const items={};
 function reg(id,group,step,label,img,need,ok,explain){group.visible=false;scene.add(group);
@@ -282,20 +283,21 @@ function startInstall(it){
  animating={kind:'fly',grp,start,home,t:0,it};refresh();}
 function finishInstall(){refresh();pump();}
 /* câmera */
-let theta=.34,phi=1.27,radius=7.7,camTouched=false;const target=new THREE.Vector3(0,2.32,0);let camAnim=null;
-function fitRadius(){const a=stage.clientWidth/Math.max(1,stage.clientHeight);
- return Math.max(7.7,Math.min(10.5,5.55/(2*Math.tan(21*Math.PI/180)*Math.min(a,1.15))));}
+let theta=.34,phi=1.24,radius=7.25,camTouched=false;const target=new THREE.Vector3(0,2.32,0);let camAnim=null;
+function fitRadius(){const a=stage.clientWidth/Math.max(1,stage.clientHeight),tan=Math.tan(21*Math.PI/180);
+ /* gabinete ~4,85 de altura e ~4,8 de largura projetada: cabe inteiro com margem, sem sobrar palco */
+ return Math.max(6.4,Math.min(11,Math.max(5.55/(2*tan),5.5/(2*tan*a))));}
 function applyCam(){camera.position.set(target.x+radius*Math.sin(phi)*Math.sin(theta),target.y+radius*Math.cos(phi),target.z+radius*Math.sin(phi)*Math.cos(theta));camera.lookAt(target);}
-const views={lateral:{t:.34,p:1.27,r:0,nome:'Lateral: placa, GPU, cooler, RAM, NVMe e fonte, como olhar o PC de frente.'},
- traseira:{t:-1.85,p:1.22,r:8.4,nome:'Traseira: I/O da placa-mãe, slots PCIe, fonte com chave e tomada. Vídeo vai na GPU, não na placa.'},
- topo:{t:.4,p:.4,r:8.8,nome:'Topo: botão power, USB e áudio, grelha de saída de ar quente.'},
- frente:{t:1.62,p:1.2,r:8.4,nome:'Frente: os dois fans frontais puxando ar frio pra dentro, presos no trilho da frente.'},
- trasaberta:{t:2.75,p:1.16,r:8.8,nome:'Traseira aberta: cabos escondidos atrás da bandeja e o canal lateral de cabos.'},
- dentro:{t:.22,p:1.24,r:6.3,nome:'Dentro da placa-mãe: socket, slots RAM, PCIe x16, M.2 do NVMe e conectores de perto.'}};
+const views={lateral:{t:.34,p:1.24,r:1,nome:'Lateral: placa, GPU, cooler, RAM, NVMe e fonte, como olhar o PC de frente.'},
+ traseira:{t:-1.85,p:1.22,r:.96,nome:'Traseira: I/O da placa-mãe, slots PCIe, fonte com chave e tomada. Vídeo vai na GPU, não na placa.'},
+ topo:{t:.4,p:.4,r:.98,nome:'Topo: botão power, USB e áudio, grelha de saída de ar quente.'},
+ frente:{t:1.62,p:1.2,r:.96,nome:'Frente: os dois fans frontais puxando ar frio pra dentro, presos no trilho da frente.'},
+ trasaberta:{t:2.75,p:1.16,r:1.02,nome:'Traseira aberta: cabos escondidos atrás da bandeja e o canal lateral de cabos.'},
+ dentro:{t:.22,p:1.24,r:.78,nome:'Dentro da placa-mãe: socket, slots RAM, PCIe x16, M.2 do NVMe e conectores de perto.'}};
 function goView(name,btn){const v=views[name];if(!v)return;camTouched=true;
  document.querySelectorAll('.g3-views button').forEach(b=>b.classList.toggle('active',b===btn));
  say('<b>'+btn.textContent+'.</b> '+v.nome,'info');
- const r=Math.max(v.r,fitRadius()*(name==='dentro'?.8:.96));
+ const r=Math.max(5.4,fitRadius()*v.r);
  if(reduced){theta=v.t;phi=v.p;radius=r;applyCam();return;}
  camAnim={from:{t:theta,p:phi,r:radius},to:{t:v.t,p:v.p,r:r},k:0};}
 document.querySelectorAll('.g3-views button').forEach(b=>b.onclick=()=>goView(b.dataset.view,b));
@@ -321,7 +323,7 @@ function powerOn(fromQueue){
 document.getElementById('g3Power').onclick=()=>powerOn();
 document.getElementById('g3Reset').onclick=()=>{errors=0;powered=false;state.tampa=false;state.fechar=false;state.ligar=false;state.cooler=null;
  lid.rotation.y=0;lidAnim=null;animating=null;queue.length=0;
- Object.values(cableAnims).forEach(ca=>{const n=ca.tube.geometry.index?ca.tube.geometry.index.count:0;if(n)ca.tube.geometry.setDrawRange(0,n);ca.plug.position.copy(ca.curve.getPoint(0));});powerBtn.material.emissiveIntensity=.35;rgbLight.intensity=0;
+ Object.values(cableAnims).forEach(ca=>{const n=ca.tube.geometry.index?ca.tube.geometry.index.count:0;if(n)ca.tube.geometry.setDrawRange(0,n);ca.plug.position.copy(ca.curve.getPoint(0));});powerBtn.material.emissiveIntensity=.35;rgbLight.intensity=0;fans.forEach(f=>{f.material.emissive.setHex(0x222222);f.material.emissiveIntensity=.25;});
  Object.values(items).forEach(it=>{it.done=false;it.group.visible=false;it.group.scale.setScalar(1);it.group.rotation.y=0;it.group.position.copy(it.home);});
  spread.scale.setScalar(.15);drop.visible=true;syringe.visible=true;
  refresh();say('<b>Desmontado, tampa fechada.</b> Montagem livre: abre a tampa e monta na tua ordem. Eu sugiro o próximo passo, quem manda é você.','info');};
@@ -348,7 +350,7 @@ function loop(){requestAnimationFrame(loop);if(!visible)return;const dt=Math.min
  const spin=powered?14:((items.fans.done||items.aircooler.done||items.watercooler.done)?2.2:0);
  if(spin&&!reduced)fans.forEach((f,i)=>{f.rotation.z-=dt*spin*(i%2?1:-1);});
  if(powered&&!reduced){hue=(hue+dt*.25)%1;rgbLight.color.setHSL(hue,1,.6);rgbLight.intensity=1.5+Math.sin(t*4)*.5;
-  fans.forEach((f,i)=>f.material.emissive.setHSL((hue+i*.12)%1,.9,.32));}
+  fans.forEach((f,i)=>{f.material.emissive.setHSL((hue+i*.12)%1,.95,.38);f.material.emissiveIntensity=.95;});}
  renderer.render(scene,camera);}
 loop();
 say('<b>Montagem livre no gabinete 3D.</b> Primeiro abre a tampa lateral. Depois monta na tua ordem: eu sugiro o próximo passo e só travo o que é fisicamente impossível, tipo cooler sem CPU ou cabo sem fonte.','info');

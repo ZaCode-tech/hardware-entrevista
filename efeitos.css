@@ -43,10 +43,15 @@ body::after{content:"";position:fixed;inset:-40px;z-index:90;pointer-events:none
 /* typewriter caret no eyebrow */
 .fx-type-caret::after{content:"▌";color:var(--amber);animation:fxBlink .7s steps(1) infinite;margin-left:.15em}
 @keyframes fxBlink{50%{opacity:0}}
-/* split reveal h2 */
-.fx-word{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.08em;margin-bottom:-.08em}
-.fx-word>span{display:inline-block;transform:translateY(112%) rotate(3deg);transition:transform .75s cubic-bezier(.2,.9,.25,1)}
-.fx-split-in .fx-word>span{transform:none}
+/* split reveal + scramble h2: line-height seguro, overflow visível controlado
+   (sem máscara cortando acento/descendente) e altura reservada — o scramble
+   trava largura de cada .fx-ch no JS, então nada reflui nem sobrepõe linha */
+.section-head h2,.fx-show-head h2{line-height:1.18;overflow:visible;padding-block:.07em}
+.fx-word{display:inline-block;overflow:visible;vertical-align:baseline;white-space:nowrap}
+.fx-word>span{display:inline-block;opacity:0;transform:translateY(.38em);transition:transform .75s cubic-bezier(.2,.9,.25,1),opacity .55s ease}
+.fx-split-in .fx-word>span{opacity:1;transform:none}
+.fx-ch{display:inline-block;overflow:visible;text-align:center;vertical-align:baseline}
+h2.fx-scrambling,h2.fx-scrambling .fx-word{overflow:visible}
 /* ---------- scroll reveal (reforça o .reveal existente + cards dinâmicos) ---------- */
 .reveal{transition:opacity .8s cubic-bezier(.2,.8,.3,1),transform .8s cubic-bezier(.2,.8,.3,1)}
 .fx-reveal{opacity:0;transform:translateY(30px) scale(.985)}
@@ -119,9 +124,13 @@ body::after{content:"";position:fixed;inset:-40px;z-index:90;pointer-events:none
 /* ---------- spotlight + cursor follower ---------- */
 .fx-spotlight{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(340px circle at var(--fx-mx) var(--fx-my),color-mix(in srgb,var(--cyan) 13%,transparent),transparent 68%)}
 .fx-spotlight.on{opacity:1}
-.fx-cursor{position:fixed;left:0;top:0;z-index:220;pointer-events:none;width:34px;height:34px;border-radius:50%;border:1.6px solid var(--cyan);display:grid;place-items:center;font-family:"JetBrains Mono",monospace;font-size:.58rem;letter-spacing:.08em;color:#04121c;mix-blend-mode:difference;transform:translate(-50%,-50%);transition:width .28s,height .28s,background .28s,border-radius .28s}
+.fx-cursor{position:fixed;left:0;top:0;z-index:220;pointer-events:none;width:30px;height:30px;border-radius:50%;border:1.6px solid var(--cyan);display:grid;place-items:center;font-family:"JetBrains Mono",monospace;font-size:.55rem;letter-spacing:.04em;color:#04121c;mix-blend-mode:difference;opacity:0;transform:translate(-50%,-50%);transition:width .28s,height .28s,background .28s,border-radius .28s,opacity .2s}
+.fx-cursor.on{opacity:1}
+.fx-cursor.hide{opacity:0!important}
 .fx-cursor span{opacity:0;transition:opacity .2s}
-.fx-cursor.big{width:72px;height:72px;background:var(--cyan);border-radius:46% 54% 58% 42%/52% 44% 56% 48%;animation:fxMorph 3.2s ease-in-out infinite alternate}
+/* bolha "Ver"/"Arraste" menor (44px) e deslocada via JS; especificidade maior
+   que o override antigo de minerados.css (carrega depois: 46px + margin 30px) */
+body .fx-cursor.big{width:44px;height:44px;margin:0;background:var(--cyan);border-radius:46% 54% 58% 42%/52% 44% 56% 48%;animation:fxMorph 3.2s ease-in-out infinite alternate}
 .fx-cursor.big span{opacity:1}
 @keyframes fxMorph{from{border-radius:46% 54% 58% 42%/52% 44% 56% 48%}to{border-radius:58% 42% 44% 56%/44% 58% 42% 56%}}
 @media(pointer:coarse){.fx-cursor{display:none}}
@@ -146,7 +155,7 @@ body::after{content:"";position:fixed;inset:-40px;z-index:90;pointer-events:none
   .fx-preloader{display:none}
   body::after,.hero::before,.hero::after,.hero-bg img,.fx-part-img,.prof-board .board-img,.fx-marquee-track,.fx-cursor.big{animation:none!important}
   .fx-reveal{opacity:1;transform:none}
-  .fx-word>span{transform:none;transition:none}
+  .fx-word>span{opacity:1;transform:none;transition:none}
   .fx-flip-inner{transition:none}
   .fx-cursor,.fx-spotlight,.fx-particles{display:none}
   .hero .chip{transform:none}

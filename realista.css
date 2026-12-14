@@ -23,14 +23,15 @@ html.real-dragging,html.real-dragging body{overflow:hidden;overscroll-behavior:n
 /* peça instalada: imagem real, opaca, acima da placa, com sombra — e FICA */
 .real-piece{position:absolute;opacity:1;transform:translate(-50%,-50%) rotate(var(--rot,0deg)) scaleY(var(--sy,1));filter:drop-shadow(7px 11px 9px rgba(0,0,0,.75)) contrast(1.04);pointer-events:none;animation:realSeat .55s cubic-bezier(.2,1.5,.4,1)}
 @keyframes realSeat{0%{transform:translate(-50%,-78%) scale(1.22) rotate(var(--rot,0deg)) scaleY(var(--sy,1));opacity:.4}60%{transform:translate(-50%,-45%) scale(.97) rotate(var(--rot,0deg)) scaleY(var(--sy,1));opacity:1}100%{transform:translate(-50%,-50%) scale(1) rotate(var(--rot,0deg)) scaleY(var(--sy,1));opacity:1}}
-.real-piece-tag{display:block;position:absolute;transform:translate(-50%,-50%);z-index:11;background:rgba(5,10,18,.92);color:#bae6fd;border:1px solid rgba(34,211,238,.65);font:700 .68rem 'JetBrains Mono',monospace;letter-spacing:.03em;padding:3px 8px;border-radius:99px;white-space:nowrap;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.55);animation:realTag .5s .25s both}
+.real-piece-tag{display:block;position:absolute;transform:translate(-50%,-50%);z-index:18;background:rgba(5,10,18,.92);color:#bae6fd;border:1px solid rgba(34,211,238,.65);font:700 .68rem 'JetBrains Mono',monospace;letter-spacing:.03em;padding:3px 8px;border-radius:99px;white-space:nowrap;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.55);animation:realTag .5s .25s both}
 /* SSD/fonte/NVMe pretos sobre fundo preto: realce p/ não sumirem no shroud/placa */
 .real-piece[data-piece="ssd"],.real-piece[data-piece="fonte"]{filter:brightness(1.35) contrast(1.08) drop-shadow(7px 11px 9px rgba(0,0,0,.8)) drop-shadow(0 0 2px rgba(186,230,253,.45))}
 .real-piece[data-piece="nvme"],.real-piece[data-piece="hd"]{filter:brightness(1.16) contrast(1.06) drop-shadow(7px 11px 9px rgba(0,0,0,.8)) drop-shadow(0 0 2px rgba(186,230,253,.35))}
 @keyframes realTag{from{opacity:0;transform:translate(-50%,6px)}to{opacity:1;transform:translate(-50%,0)}}
 .real-cables{position:absolute;inset:0;width:100%;height:100%;z-index:10;pointer-events:none}
 .real-cables path{fill:none;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(1.5px 2.5px 2px rgba(0,0,0,.6))}
-.real-target{position:absolute;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;border:2px dashed rgba(34,211,238,0);background:transparent;cursor:pointer;z-index:12;padding:0;touch-action:none}
+/* z18: rótulo do alvo acima de peça instalada (z<=9), cabo (10) e chip de plugue (15/17 arrastando) */
+.real-target{position:absolute;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;border:2px dashed rgba(34,211,238,0);background:transparent;cursor:pointer;z-index:18;padding:0;touch-action:none}
 .real-target::after{content:"";position:absolute;inset:17px;border-radius:50%;background:rgba(34,211,238,.9);box-shadow:0 0 0 0 rgba(34,211,238,.6);animation:realPulse 1.8s infinite}
 @keyframes realPulse{70%{box-shadow:0 0 0 14px rgba(34,211,238,0)}100%{box-shadow:0 0 0 0 rgba(34,211,238,0)}}
 .real-target .tag{position:absolute;white-space:nowrap;background:rgba(8,15,26,.94);color:#e0f2fe;font-size:.72rem;line-height:1.15;font-weight:700;padding:4px 8px;border-radius:8px;opacity:1;pointer-events:none;transition:.2s;border:1px solid rgba(34,211,238,.6);z-index:14;box-shadow:0 4px 12px rgba(0,0,0,.55)}
@@ -55,7 +56,7 @@ html.real-dragging,html.real-dragging body{overflow:hidden;overscroll-behavior:n
 .real-card b{display:block;font-size:.78rem;margin-top:4px;line-height:1.2}
 .real-card.done{opacity:.62;pointer-events:none;border-color:rgba(52,211,153,.6)}
 .real-card.done::after{content:"✓ no gabinete";position:absolute;top:5px;right:5px;background:#065f46;color:#a7f3d0;font:700 .66rem 'JetBrains Mono',monospace;padding:3px 7px;border-radius:99px}
-.real-ghost{position:fixed;z-index:999;pointer-events:none;transform:translate(-50%,-72%) rotate(-3deg);filter:drop-shadow(12px 20px 16px rgba(0,0,0,.65));transition:width .15s;will-change:left,top}
+.real-ghost{position:fixed;z-index:999;pointer-events:none;max-height:200px;object-fit:contain;transform:translate(-50%,-96%) rotate(-3deg);filter:drop-shadow(12px 20px 16px rgba(0,0,0,.65));transition:width .15s,opacity .15s;will-change:left,top}
 .real-ghost.flying{transition:left .42s cubic-bezier(.2,.9,.3,1),top .42s cubic-bezier(.2,.9,.3,1),width .42s cubic-bezier(.2,.9,.3,1),transform .42s}
 .real-feed{border-left:4px solid #f59e0b;background:rgba(245,158,11,.09);padding:9px 13px;border-radius:0 12px 12px 0;line-height:1.45;font-size:.94rem;max-height:5.6em;overflow-y:auto}
 .real-feed.shake{animation:realShake .4s}
@@ -82,3 +83,7 @@ html.real-dragging,html.real-dragging body{overflow:hidden;overscroll-behavior:n
 
 /* plugue encaixado vira selo ✓ pequeno (sem cobrir o conector); rótulo do alvo fica sempre visível */
 .real-plug.fitted{font-size:.7rem;line-height:1;padding:3px 6px;opacity:.95}
+
+/* M.2: rótulo a noroeste do ponto (livre de cooler a leste e GPU ao sul), acima de tudo na cena */
+.real-target[data-id="nvme"]{z-index:19}
+.real-target[data-id="nvme"] .tag{left:50%;right:auto;top:auto;bottom:calc(100% + 4px);transform:translateX(-112%)}

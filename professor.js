@@ -109,6 +109,10 @@ if(!els.profCaption)return;
 /* ===== voz (desbloqueio por gesto, sem cancel imediato, keepalive) ===== */
 const synth=window.speechSynthesis||null;
 let voiceBR=null,voiceUnlocked=false,speakSeq=0,keepAlive=null,balloonTimer=null;
+/* erro/aviso de voz só depois de tentativa explícita (Testar voz ou falar
+   a partir de um gesto); no carregamento, silêncio total sobre voz */
+let voiceAttempted=false;
+const gestured=()=>{try{return !!(navigator.userActivation&&navigator.userActivation.isActive)}catch(e){return false}};
 let floatEl=null,floatBalloon=null,floatText=null,floatStatus=null,floatMuteBtn=null,reopenBtn=null;
 let floatMin=false,profSectionVisible=false;
 /* Fechar o balão (ou o flutuante) persiste na sessão da aba: nenhuma fala/dica
@@ -165,7 +169,13 @@ function speak(text,opts){
     els.profCaption.className='prof-caption';
   }
   showBalloon(clean,opts.tipo,opts.forceBalloon);
-  if(muted||!synth){setTalking(false);return}
+  const explicit=!!opts.explicit||gestured();
+  if(explicit)voiceAttempted=true;
+  const showVoiceError=voiceAttempted;
+  if(muted){setTalking(false);return}
+  if(!synth){
+    if(explicit&&els.profNote)els.profNote.textContent='Este navegador não tem voz de leitura: acompanhe pela legenda do professor.';
+    setTalking(false);return}
   unlockVoice();
   const my=++speakSeq;
   paused=false;if(els.profPause)els.profPause.textContent='⏸ Pausar';
@@ -185,6 +195,7 @@ function speak(text,opts){
       stopKeepAlive();setTalking(false);
       const err=(e&&e.error)||'';
       if(err==='interrupted'||err==='canceled')return; /* cancel nosso, não é falha */
+      if(!showVoiceError)return; /* sem tentativa explícita: silencioso */
       if(els.profNote)els.profNote.textContent='Não consegui tocar a voz do professor agora. Confira se o volume do aparelho está ligado e se a aba não está silenciada, depois toque em “Testar voz”. Enquanto isso, acompanhe pela legenda.';
       showBalloon('Não consegui tocar a voz. Confira o volume e toque em “Testar voz” na seção do professor. A legenda continua aqui.','bad',true);
     };
@@ -340,10 +351,12 @@ function buildTestVoice(){
   b.type='button';b.className='btn prof-test-voice';b.id='profTestVoice';
   b.textContent='🔊 Testar voz';
   b.onclick=()=>{
+    voiceAttempted=true; /* tentativa explícita: a partir daqui erro pode aparecer */
     unlockVoice();
     if(muted)setMuted(false);
     if(synth&&!pickVoice()&&els.profNote)els.profNote.textContent='Nenhuma voz em português foi encontrada neste aparelho; vou falar com a voz padrão do navegador em pt-BR. Se sair com sotaque estranho, instale uma voz em português nas configurações de acessibilidade.';
-    speak('Oi, eu sou o Professor Circuito. Está me ouvindo?',{forceBalloon:true});
+    else if(synth&&els.profNote)els.profNote.textContent='';
+    speak('Oi, eu sou o Professor Circuito. Está me ouvindo?',{forceBalloon:true,explicit:true});
   };
   const rate=controls.querySelector('.prof-rate');
   if(rate)controls.insertBefore(b,rate);else controls.appendChild(b);
@@ -463,12 +476,13 @@ function startInterview(){
 }
 /* ===== reconhecimento de voz ===== */
 const Rec=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(!Rec){
-  els.profMic.disabled=true;els.profMic.title='Reconhecimento de voz não suportado neste navegador';
-  els.profNote.textContent='Seu navegador não suporta responder por voz aqui — sem problema: escreva a resposta no campo de texto que o professor corrige do mesmo jeito. A voz do professor funciona normalmente.';
-}else{
-  els.profNote.textContent='Toque no microfone e responda falando, ou escreva no campo. O professor avalia os conceitos da resposta, não as palavras exatas.';
-  els.profMic.onclick=()=>{
+/* sem aviso no carregamento: a nota fica vazia até o usuário tentar o microfone */
+els.profMic.onclick=()=>{
+    voiceAttempted=true;
+    if(!Rec){
+      els.profNote.textContent='Seu navegador não suporta responder por voz aqui — sem problema: escreva a resposta no campo de texto que o professor corrige do mesmo jeito.';
+      return;
+    }
     if(recOn){rec.stop();return}
     rec=new Rec();rec.lang='pt-BR';rec.interimResults=true;rec.continuous=false;
     rec.onstart=()=>{recOn=true;els.profMic.classList.add('rec');els.profAvatar.classList.add('listening');els.profStatus.textContent='● OUVINDO VOCÊ'};
@@ -482,9 +496,7 @@ if(!Rec){
       els.profNote.textContent=e.error==='not-allowed'?'Microfone bloqueado pelo navegador. Libere a permissão ou responda escrevendo no campo de texto.':'Não consegui ouvir. Tente de novo ou escreva a resposta.';
     };
     try{rec.start()}catch(e){}
-  };
-}
-if(!synth)els.profNote.textContent+=' Este navegador também não tem voz de leitura: acompanhe pela legenda do professor.';
+};
 /* ===== controles ===== */
 els.profStart.onclick=()=>startLesson(lesson?lesson.id:L[0].id);
 els.profInterview.onclick=startInterview;

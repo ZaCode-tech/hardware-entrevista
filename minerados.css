@@ -87,15 +87,19 @@ html.mn-reduced .mn-wave.talking i{animation:none;height:45%}
 
 /* ===== correções Realista (minerados.css carrega depois de efeitos/motionsites) ===== */
 /* cursor "Arraste" (efeitos.js): menor e deslocado p/ sudeste — não cobre placa/chip sob o mouse */
-.fx-cursor.big{width:46px;height:46px;font-size:.52rem;letter-spacing:.02em;margin:30px 0 0 30px}
+.fx-cursor.big{width:44px;height:44px;font-size:.52rem;letter-spacing:.02em;margin:42px 0 0 42px}
 /* pílulas de etapa/boot (motionsites): quebram linha e texto legível, sem cortar na borda */
 .ms-steps{flex-wrap:wrap;overflow-x:visible}
+/* etapas: texto escuro sobre fundo claro (AA) também na bancada clara/tema claro */
+.real-wrap.mn-bench-light .ms-step,html[data-theme="light"] .ms-step{background:#e2e8f0;color:#1e293b;border-color:#94a9c4}
+.real-wrap.mn-bench-light .ms-step.atual,html[data-theme="light"] .ms-step.atual{background:#fde68a;color:#451a03;border-color:#b45309}
+.real-wrap.mn-bench-light .ms-step.feito,html[data-theme="light"] .ms-step.feito{background:#bbf7d0;color:#064e3b;border-color:#047857}
 .ms-step{font-size:.72rem;padding:7px 11px}
 .ms-watts{font-size:.86rem}
 .ms-boot-pill{font-size:.86rem;padding:10px 15px;max-width:calc(100% - 16px);white-space:normal;text-align:center;line-height:1.25}
 /* BOOT OK só com 18/18: sem a classe mn-boot-ready (minerados.js), flash/carinbo/estado ok somem */
 .real-wrap:not(.mn-boot-ready) .ms-boot-flash{opacity:0!important;pointer-events:none}
-.real-wrap:not(.mn-boot-ready) .ms-receipt .ms-rstamp{opacity:0!important}
+.real-wrap:not(.mn-boot-ready) .ms-receipt .ms-rstamp{display:none!important}
 .real-wrap:not(.mn-boot-ready) .ms-boot-pill.ok{background:rgba(8,12,20,.88);color:#fde68a;border-color:rgba(245,158,11,.75);animation:none}
 @media(max-width:640px){
  .ms-step{font-size:.68rem;padding:6px 9px}

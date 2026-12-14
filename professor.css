@@ -43,6 +43,7 @@ html[data-theme="light"] .prof-board{background:linear-gradient(170deg,#11463f,#
 .prof-mic.rec{background:var(--red);color:#fff;animation:profPulse 1s infinite}
 .prof-mic:disabled{opacity:.4;cursor:not-allowed;animation:none}
 .prof-note{color:var(--muted);font-size:.88rem;margin-top:.7rem;line-height:1.55}
+.prof-note:empty{display:none}
 .prof-score{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem}
 .prof-score span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:.45rem .9rem;font-weight:700;font-size:.88rem}
 .prof-score b{color:var(--amber)}

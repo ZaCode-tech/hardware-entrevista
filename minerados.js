@@ -89,6 +89,7 @@ if(wrap&&stage&&inner){
     wrap.querySelectorAll('.ms-boot-flash.on').forEach(e=>e.classList.remove('on'));
     wrap.querySelectorAll('.ms-receipt.boot-ok').forEach(e=>e.classList.remove('boot-ok'));
     const pill=wrap.querySelector('.ms-boot-pill');
+    if(pill)pill.classList.remove('pronto');
     if(pill&&(pill.classList.contains('ok')||/Boot OK/.test(pill.textContent))){
       pill.classList.remove('ok');
       pill.innerHTML=got+'/'+total+' peças · Testar boot ⏻';}
@@ -118,6 +119,12 @@ if(wrap&&stage&&inner){
     post.scrollTop=post.scrollHeight;
   }
   window.addEventListener('realista:estado',e=>renderPost(e.detail||{}));
+  /* cursor customizado (efeitos.js) some dentro da cena: nunca cobre rótulo
+     (M.2 etc.) nem chip; na bandeja o "Arraste" continua aparecendo */
+  const syncCursor=inside=>{const c=document.querySelector('.fx-cursor');
+    if(c)c.style.opacity=inside?'0':''};
+  stage.addEventListener('pointerenter',()=>syncCursor(true));
+  stage.addEventListener('pointerleave',()=>syncCursor(false));
   try{window.dispatchEvent(new CustomEvent('realista:pedir-estado'))}catch(e){}
 
   /* linha-guia: alvo da peça selecionada na bandeja */

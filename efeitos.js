@@ -143,30 +143,47 @@ document.addEventListener('click',e=>{
 },{passive:true});
 
 /* ============ scroll reveal + scramble + split h2 ============ */
-const CHARS='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&@$';
+const CHARS='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&@$I1|!:/()[]{}<>';
 function scramble(el){
   if(REDUCED||el.dataset.fxScrambled)return;
   el.dataset.fxScrambled='1';
-  const words=$$('.fx-word>span',el);
-  const targets=words.length?words:[el];
-  targets.forEach((t,wi)=>{
-    const original=t.textContent;let frame=0;
-    const total=Math.max(8,original.length*2);
+  const cells=$$('.fx-ch',el);
+  if(!cells.length)return;
+  /* Sem corte/sobreposição/mudança de layout: reserva a altura do título e a
+     largura EXATA de cada caractere antes de trocar glifos (fonte proporcional:
+     'W' no lugar de 'i' alargava a palavra, quebrava a linha e empurrava o resto).
+     Só entram glifos que cabem na célula reservada; overflow fica visível no CSS. */
+  el.classList.add('fx-scrambling');
+  if(el.offsetHeight)el.style.minHeight=el.offsetHeight+'px';
+  const cs=getComputedStyle(el);
+  const cv=scramble._cv||(scramble._cv=document.createElement('canvas').getContext('2d'));
+  cv.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;
+  const pool=CHARS.split('').map(ch=>[ch,cv.measureText(ch).width]);
+  let pending=cells.length;
+  const finish=()=>{if(--pending>0)return;el.classList.remove('fx-scrambling');el.style.minHeight=''};
+  cells.forEach((cell,ci)=>{
+    const original=cell.textContent;
+    const w=cell.getBoundingClientRect().width;
+    cell.style.width=w+'px';
+    const fits=pool.filter(p=>p[1]<=w+1).map(p=>p[0]);
+    let frame=0;const total=10;
     const tick=()=>{
       frame++;
-      const done=Math.floor(original.length*frame/total);
-      t.textContent=original.split('').map((ch,i)=>
-        i<done||ch===' '?ch:CHARS[Math.floor(Math.random()*CHARS.length)]).join('');
-      if(frame<total)setTimeout(tick,34);else t.textContent=original;
+      if(frame<total){
+        cell.textContent=fits.length?fits[Math.floor(Math.random()*fits.length)]:original;
+        setTimeout(tick,34);
+      }else{cell.textContent=original;cell.style.width='';finish()}
     };
-    setTimeout(tick,wi*70);
+    setTimeout(tick,ci*18);
   });
 }
+const escHtml=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 $$('.section-head h2, .fx-show-head h2').forEach(h2=>{
   if(h2.dataset.fxSplit)return;h2.dataset.fxSplit='1';
   const words=h2.textContent.trim().split(/\s+/);
   h2.setAttribute('aria-label',h2.textContent.trim());
-  h2.innerHTML=words.map((w,i)=>'<span class="fx-word" aria-hidden="true"><span style="transition-delay:'+(i*65)+'ms">'+w+'</span></span>').join(' ');
+  h2.innerHTML=words.map((w,i)=>'<span class="fx-word" aria-hidden="true"><span style="transition-delay:'+(i*65)+'ms">'+
+    Array.from(w).map(ch=>'<span class="fx-ch">'+escHtml(ch)+'</span>').join('')+'</span></span>').join(' ');
 });
 const io=new IntersectionObserver(es=>es.forEach(en=>{
   if(!en.isIntersecting)return;
@@ -282,22 +299,38 @@ if(FINE&&!REDUCED){
   cursor=document.createElement('div');cursor.className='fx-cursor';cursor.setAttribute('aria-hidden','true');
   cursor.innerHTML='<span></span>';document.body.appendChild(cursor);
   const label=$('span',cursor);
+  /* Bolha menor e deslocada do ponteiro (offset suave, vira p/ dentro nas bordas):
+     nunca senta em cima do ponto clicado nem do placar/UI sob o mouse. */
+  let ox=0,oy=0,tox=0,toy=0;
   const loop=()=>{
-    cx+=(tx-cx)*.2;cy+=(ty-cy)*.2;
-    cursor.style.transform='translate('+(cx)+'px,'+(cy)+'px) translate(-50%,-50%)';
-    if(Math.abs(tx-cx)>.4||Math.abs(ty-cy)>.4)cursorRaf=requestAnimationFrame(loop);else cursorRaf=null;
+    cx+=(tx-cx)*.2;cy+=(ty-cy)*.2;ox+=(tox-ox)*.22;oy+=(toy-oy)*.22;
+    cursor.style.transform='translate('+(cx+ox)+'px,'+(cy+oy)+'px) translate(-50%,-50%)';
+    if(Math.abs(tx-cx)>.4||Math.abs(ty-cy)>.4||Math.abs(tox-ox)>.4||Math.abs(toy-oy)>.4)cursorRaf=requestAnimationFrame(loop);else cursorRaf=null;
   };
+  const kick=()=>{if(!cursorRaf)cursorRaf=requestAnimationFrame(loop)};
   addEventListener('pointermove',e=>{
     tx=e.clientX;ty=e.clientY;
     root.style.setProperty('--fx-mx',tx+'px');root.style.setProperty('--fx-my',ty+'px');
     spot.classList.add('on');
-    if(!cursorRaf)cursorRaf=requestAnimationFrame(loop);
-    const dragEl=e.target.closest&&e.target.closest('[data-cursor],.fx-strip,.fx-gpu-stage,.real-tray,.tray,.real-stage,.scene-box');
-    const linkEl=e.target.closest&&e.target.closest('a,button,.card,.mission,.fx-part');
-    if(dragEl){cursor.classList.add('big');label.textContent=(dragEl.dataset&&dragEl.dataset.cursor)||'Arraste'}
-    else if(linkEl){cursor.classList.add('big');label.textContent='Ver'}
-    else cursor.classList.remove('big');
+    cursor.classList.add('on');
+    const t=e.target,closest=s=>t.closest&&t.closest(s);
+    /* UI/placar primeiro: botão, link, campo, nav, placar, feed e barras nunca
+       ganham bolha "Ver" — o follower some e o cursor nativo fica livre. */
+    const uiEl=closest('a,input,select,textarea,label,.btn,.chip-btn,.topbar,.toolbar,.quiz-top,.sim-feed,.quiz-feed,.identify-lupa,.row-btns,[id$="Score"],.sim-score,.real-score,.g3-score,.mon-score,.prof-score,button:not(.part):not(.match-item)');
+    /* "Ver" só em peça/card; peça arrastável e palco de peça dizem "Arraste". */
+    const dragEl=!uiEl&&closest('[data-cursor],.fx-gpu-stage,.part');
+    const cardEl=!uiEl&&!dragEl&&closest('.fx-part,.card,.mission,.match-item,.hero-card');
+    if(dragEl||cardEl){
+      cursor.classList.add('big');cursor.classList.remove('hide');
+      label.textContent=dragEl?((dragEl.dataset&&dragEl.dataset.cursor)||'Arraste'):'Ver';
+      tox=tx>innerWidth-76?-28:28;toy=ty>innerHeight-76?-28:28;
+    }else{
+      cursor.classList.remove('big');tox=0;toy=0;
+      cursor.classList.toggle('hide',!!uiEl);
+    }
+    kick();
   },{passive:true});
+  document.documentElement.addEventListener('pointerleave',()=>cursor.classList.add('hide'),{passive:true});
 }else if(!REDUCED){
   /* toque: spotlight segue o dedo, sem cursor */
   addEventListener('pointermove',e=>{

@@ -5,8 +5,8 @@
 .g3-step.done{opacity:.95;border-color:#34d39966;color:#6ee7b7}
 .g3-views button.active{background:linear-gradient(135deg,#06b6d4,#f59e0b);color:#06121c;border-color:transparent}
 .g3-sticky{position:sticky;top:58px;z-index:5;background:var(--bg,#05090f);padding-bottom:6px}
-.g3-stage{position:relative;height:min(60vh,600px);min-height:420px;border-radius:22px;overflow:hidden;background:radial-gradient(120% 100% at 50% 0%,#16283d,#05090f 70%);border:1px solid var(--border,#22344a);box-shadow:0 24px 60px rgba(0,0,0,.45)}
-.g3-stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.g3-stage{position:relative;width:min(100%,820px,76vh);aspect-ratio:6/5;margin:0 auto;border-radius:22px;overflow:hidden;background:radial-gradient(120% 100% at 50% 0%,#16283d,#05090f 70%);border:1px solid var(--border,#22344a);box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.g3-stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;filter:saturate(1.12) contrast(1.05)}
 .g3-stage canvas:active{cursor:grabbing}
 .g3-hint{position:absolute;left:12px;top:12px;background:rgba(5,12,20,.72);backdrop-filter:blur(8px);color:#dbeafe;border:1px solid rgba(125,211,252,.35);padding:8px 12px;border-radius:999px;font:600 12px Inter,sans-serif;pointer-events:none}
 .g3-score{position:absolute;right:12px;top:12px;background:rgba(5,12,20,.78);color:#fde68a;border:1px solid rgba(245,158,11,.45);padding:8px 12px;border-radius:999px;font:700 12px 'JetBrains Mono',monospace;pointer-events:none}
@@ -23,5 +23,5 @@
 .g3-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px}
 .g3-feed{margin-top:9px;border-left:4px solid #f59e0b;background:var(--card,#0e1622);padding:11px 14px;border-radius:0 16px 16px 0;line-height:1.5;max-height:118px;overflow:auto}
 .g3-post{font-family:'JetBrains Mono',monospace;font-size:13px;color:#4ade80;white-space:pre-line}
-@media(max-width:640px){.g3-sticky{top:52px}.g3-stage{height:52vh;min-height:360px}.g3-part{flex-basis:92px}.g3-feed{font-size:14px;max-height:104px}}
+@media(max-width:640px){.g3-sticky{top:52px}.g3-stage{width:min(100%,92vh);aspect-ratio:1/1}.g3-part{flex-basis:92px}.g3-feed{font-size:14px;max-height:104px}}
 @media(prefers-reduced-motion:reduce){.g3-part{transition:none}}

@@ -122,3 +122,7 @@ html[data-theme="light"] .seg button.active{color:#fff}
 .hot-dot{width:34px;height:34px;font-size:13px}
 
 .identify-box{cursor:zoom-in}.identify-box:has(.zoomed){cursor:zoom-out}
+/* zoom da placa: camada cobre a caixa inteira (pan com clamp no JS) e o
+   marcador/rótulo, dentro dela, ficam sobre o conector sem vazar da caixa */
+.identify-zoom{width:100%;height:100%}
+.hot-label{max-width:min(72vw,300px);white-space:normal;text-align:center;line-height:1.25}

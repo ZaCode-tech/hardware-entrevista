@@ -46,7 +46,7 @@ function buildSimUI(){
   bootPill.onclick=testarBoot;
   stage.appendChild(bootPill);
   bootFlash=document.createElement('div');bootFlash.className='ms-boot-flash';bootFlash.setAttribute('aria-hidden','true');
-  bootFlash.innerHTML='<div class="ms-boot-card"><b>BOOT OK ✓</b><span>POST passou · vídeo na GPU · fans girando</span></div>';
+  bootFlash.innerHTML=''; /* texto BOOT OK só entra no DOM num boot válido 18/18 */
   stage.appendChild(bootFlash);
   receiptEl=document.createElement('div');receiptEl.className='ms-receipt';
   receiptEl.setAttribute('aria-label','Ficha de inventário da build');
@@ -56,21 +56,27 @@ function buildSimUI(){
 }
 function testarBoot(){
   const f=faltam();
-  if(f.total>0){
-    const prox=f.pecas[0]||('cabo '+f.cabos[0]);
-    profFalar('Ainda não liga, e eu te digo o porquê: faltam '+f.total+' itens para o boot. O próximo da ordem é '+prox+'. Instala ele no ponto pulsante que a gente continua.');
+  const d=estado.done.length+estado.cables.length;
+  /* 18/18 de verdade: estado já carregado (10 peças + 8 cabos) e tudo instalado.
+     Sem isso, faltam() daria 0 antes do 1º estado e ligaria o BOOT OK cedo. */
+  if(!(estado.total===18&&d===18&&estado.pecas.length+estado.cabos.length===18&&f.total===0)){
+    const prox=f.pecas[0]||(f.cabos[0]?'cabo '+f.cabos[0]:null);
+    profFalar('Ainda não liga, e eu te digo o porquê: faltam '+(18-d)+' itens para o boot. O próximo da ordem é '+(prox||'a próxima peça')+'. Instala ele no ponto pulsante que a gente continua.');
     bootPill.animate&&!REDUCED&&bootPill.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:380});
     return;
   }
   estado.bootOk=true;
+  bootFlash.innerHTML='<div class="ms-boot-card"><b>BOOT OK ✓</b><span>POST passou · vídeo na GPU · fans girando</span></div>';
   bootFlash.classList.add('on');
-  setTimeout(()=>bootFlash.classList.remove('on'),3400);
+  setTimeout(()=>{bootFlash.classList.remove('on');bootFlash.innerHTML=''},3400);
   profFalar('Boot OK! POST passou de primeira: processador reconhecido, memória em dual channel, vídeo saindo pela placa de vídeo e fans girando. É exatamente essa sequência que você conta na entrevista: montar na ordem, cabear por último e testar com método.');
   renderSim();
 }
 function renderSim(){
   if(!stepsEl)return;
   const d=estado.done.length+estado.cables.length;
+  const completo=estado.total===18&&d===18;
+  if(!completo)estado.bootOk=false; /* BOOT OK nunca antes de 18/18, sem resíduo */
   /* etapas: feita / atual (primeira não feita) / pendente */
   let atualMarcada=false;
   ETAPAS.forEach(e=>{
@@ -95,9 +101,9 @@ function renderSim(){
     '<span class="ms-wbar"><span style="width:'+pct+'%"></span></span>'+
     '<span class="ms-wmsg">'+msg+'</span>';
   /* pílula boot */
-  bootPill.innerHTML=d+'/'+estado.total+' peças · '+(estado.bootOk?'Boot OK ✓':'Testar boot ⏻');
-  bootPill.classList.toggle('pronto',d===estado.total&&!estado.bootOk);
-  bootPill.classList.toggle('ok',estado.bootOk);
+  bootPill.innerHTML=d+'/'+estado.total+' peças · '+(completo&&estado.bootOk?'Boot OK ✓':'Testar boot ⏻');
+  bootPill.classList.toggle('pronto',completo&&!estado.bootOk);
+  bootPill.classList.toggle('ok',completo&&estado.bootOk);
   /* ficha-recibo */
   const linhasP=estado.pecas.map(p=>{
     const ok=estado.done.includes(p.id);
@@ -107,14 +113,15 @@ function renderSim(){
     const ok=estado.cables.includes(c.id);
     return '<li class="'+(ok?'':'pendente')+'"><span>'+(ok?'✓':'○')+'</span><span class="ms-rname">Cabo '+c.n+'</span><span class="ms-rdots"></span><span class="ms-rw">'+(ok?'ligado':'—')+'</span></li>';
   }).join('');
-  receiptEl.classList.toggle('boot-ok',estado.bootOk);
+  receiptEl.classList.toggle('boot-ok',completo);
   receiptEl.innerHTML=
     '<h4><span>Ficha da build</span><span>'+(estado.plat==='amd'?'AMD AM5':'Intel LGA1700')+'</span></h4>'+
     '<div class="ms-rsub">Inventário · montagem realista · '+d+'/'+estado.total+' itens</div>'+
     '<ul>'+linhasP+linhasC+'</ul>'+
     '<div class="ms-rtotal"><span>CONSUMO ESTIMADO</span><span>'+w+'W / '+FONTE_W+'W</span></div>'+
     '<div class="ms-rfoot">Erros na montagem: '+estado.err+' · Fonte recomendada p/ build completa: '+recomendada+'W ou mais, com proteções — 80 Plus é eficiência, não qualidade.</div>'+
-    '<div class="ms-rstamp">BOOT OK ✓</div>';
+    /* carimbo só existe no DOM com 18/18 — nunca antes, nem escondido */
+    (completo?'<div class="ms-rstamp">BOOT OK ✓</div>':'');
 }
 window.addEventListener('realista:estado',e=>{
   const d=e.detail||{};
