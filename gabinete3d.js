@@ -3,10 +3,62 @@ const stage=document.getElementById('g3Stage'); if(!stage) return;
 const feed=document.getElementById('g3Feed'),scoreEl=document.getElementById('g3Score'),tray=document.getElementById('g3Tray'),stepsEl=document.getElementById('g3Steps');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function dica(t,tipo){try{window.dispatchEvent(new CustomEvent('professor:dica',{detail:{texto:String(t).replace(/<[^>]+>/g,''),tipo:tipo||'dica'}}))}catch(e){}}
-function say(html,tipo){feed.innerHTML=html;dica(html,tipo);}
-if(typeof THREE==='undefined'){fallback();return;}
-let renderer; try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});}catch(e){fallback();return;}
-function fallback(){const f=document.getElementById('g3Fallback');if(f)f.style.display='block';}
+function say(html,tipo){if(feed)feed.innerHTML=html;dica(html,tipo);}
+/* Fallback: THREE/WebGL falhou -> foto + mensagem visível + bandeja montada (nunca palco/bandeja vazios) */
+const FALLBACK_PARTS=[
+ ['tampa','Abrir tampa','img/gabinete-real.png','Abre a tampa lateral pra acessar o interior do gabinete.'],
+ ['placa','Placa-mãe','img/placa-mae-real.png','Placa-mãe nos espaçadores, I/O alinhado na traseira.'],
+ ['cpu','Processador','img/cpu-amd.png','CPU no socket, triângulo com triângulo, sem forçar.'],
+ ['pasta','Pasta térmica','img/cpu-amd.png','Uma gota no centro da CPU; o cooler espalha na pressão.'],
+ ['aircooler','Air cooler','img/cooler-real.png','Torre parafusada em X, fan soprando pra traseira, cabo no CPU_FAN.'],
+ ['watercooler','Water cooler','img/fan-real.png','Bloco na CPU, radiador no topo soprando pra fora.'],
+ ['ram','RAM 2×16GB','img/ram-real.png','RAM nos slots A2+B2 até clicar: dual channel.'],
+ ['gpu','Placa de vídeo','img/gpu-real.png','GPU no PCIe x16 até a trava clicar, parafusada na traseira.'],
+ ['nvme','SSD NVMe','img/nvme-real.png','NVMe a 30 graus no M.2, abaixa e parafusa a ponta.'],
+ ['ssd','SSD SATA','img/ssd-real.png','SSD SATA atrás da bandeja, depois SATA dados + energia.'],
+ ['hd','HD 3,5"','img/hd-real.png','HD parafusado firme pra não vibrar.'],
+ ['fonte','Fonte 650W','img/fonte-real.png','Fonte atrás embaixo, fan pra baixo, chave acessível.'],
+ ['c24','Cabo 24 pinos','img/conectores.jpg','Energia principal da placa-mãe, até a trava clicar.'],
+ ['ceps','Cabo EPS CPU','img/conectores.jpg','EPS 4+4 no topo da placa. EPS não é PCIe!'],
+ ['cpcie','Cabo PCIe GPU','img/conectores.jpg','PCIe 6+2 na placa de vídeo até travar.'],
+ ['csatae','SATA energia','img/conectores.jpg','Alimenta SSD e HD. Conector em L, só entra de um jeito.'],
+ ['csatad','SATA dados','img/conectores.jpg','Liga SSD/HD na placa-mãe, sem dobrar forte.'],
+ ['cfp','Front panel','img/conectores.jpg','Power SW, Reset e LEDs seguindo o manual da placa.'],
+ ['ccpufan','Cabo CPU_FAN','img/conectores.jpg','Sem CPU_FAN a placa pode nem dar boot.'],
+ ['fans','Fans / acessórios','img/fan-real.png','Frente e baixo entra ar; topo e traseira sai.'],
+ ['fechar','Fechar tampa','img/gabinete-real.png','Fecha só depois de conferir peças e cabos.'],
+ ['ligar','⏻ Ligar PC','img/fonte-real.png','Liga e confere o POST no monitor.']];
+const FALLBACK_STEPS=['Abrir tampa','Placa-mãe','Processador','Pasta térmica','Cooler (air ou water)','RAM','Placa de vídeo','NVMe / SSD / HD','Fonte','Cabos','Fans / acessórios','Fechar tampa','Ligar'];
+function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function fallback(err){
+ const msg=err&&err.message?err.message:String(err||'erro desconhecido');
+ try{console.error('[gabinete3d] fallback:',err);}catch(e){}
+ const f=document.getElementById('g3Fallback');
+ if(f){f.style.display='block';f.style.zIndex='4';
+  const img=f.querySelector('img');if(img&&!img.getAttribute('src'))img.src='img/gabinete-real.jpg';
+  const p=f.querySelector('p');
+  if(p)p.textContent='⚠️ O gabinete 3D não abriu neste navegador ('+msg+'). A foto acima é o gabinete de verdade e a bandeja abaixo continua montada: toca numa peça pra ouvir a explicação, ou usa a Montagem real logo abaixo.';
+  else f.insertAdjacentHTML('beforeend','<p>⚠️ O gabinete 3D não abriu neste navegador ('+esc(msg)+'). A bandeja abaixo continua montada.</p>');}
+ const hint=stage.querySelector('.g3-hint');if(hint)hint.style.display='none';
+ if(scoreEl)scoreEl.textContent='3D indisponível';
+ if(stepsEl&&!stepsEl.children.length)stepsEl.innerHTML=FALLBACK_STEPS.map((n,i)=>'<span class="g3-step">'+(i+1)+'. '+n+'</span>').join('');
+ if(tray&&!tray.dataset.mounted){tray.innerHTML='';
+  FALLBACK_PARTS.forEach(part=>{const b=document.createElement('button');b.className='g3-part';b.id='g3-'+part[0];
+   b.innerHTML='<img src="'+part[2]+'" alt=""><span>'+esc(part[1])+'</span>';
+   b.onclick=()=>say('<b>'+esc(part[1])+'.</b> '+esc(part[3])+' <i>(3D indisponível aqui: monta na Montagem real logo abaixo.)</i>','info');
+   tray.appendChild(b);});
+  tray.dataset.mounted='fallback';}
+ document.querySelectorAll('.g3-views button').forEach(b=>{b.onclick=()=>say('<b>'+esc(b.textContent)+'.</b> As vistas 3D não abriram neste navegador, mas a foto do gabinete e a bandeja de peças estão aí. Usa a Montagem real logo abaixo pra montar de verdade.','info');});
+ const power=document.getElementById('g3Power'),reset=document.getElementById('g3Reset');
+ if(power)power.onclick=()=>say('<b>⏻ Sem 3D aqui.</b> Pra ligar e ver o POST, monta na Montagem real e confere no Monitor logo abaixo.','info');
+ if(reset)reset.onclick=()=>say('<b>Nada pra desmontar no fallback.</b> A bandeja continua aí pra revisar peça por peça.','info');
+ say('<b>⚠️ Erro ao abrir o gabinete 3D:</b> '+esc(msg)+'. Não ficou vazio: foto do gabinete no palco, bandeja de peças montada abaixo e a Montagem real continua funcionando.','erro');
+}
+function init(){
+if(typeof THREE==='undefined')throw new Error('Three.js não carregou');
+let renderer; try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});}catch(e){throw new Error('WebGL não abriu: '+(e&&e.message?e.message:e));}
+if(!renderer.getContext||!renderer.getContext())throw new Error('WebGL sem contexto neste navegador');
+renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback(new Error('contexto WebGL perdido'));});
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 stage.appendChild(renderer.domElement);
 const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x05090f,15,28);
@@ -158,6 +210,7 @@ addBtn('tampa','Abrir tampa','img/gabinete-real.png',()=>toggleLid(true));
 Object.values(items).sort((a,b)=>a.step-b.step).forEach(it=>addBtn(it.id,it.label,it.img,()=>install(it)));
 addBtn('fechar','Fechar tampa','img/gabinete-real.png',()=>toggleLid(false));
 addBtn('ligar','⏻ Ligar PC','img/fonte-real.png',powerOn);
+tray.dataset.mounted='1';
 function refresh(){const sd=stepsDone(),sug=suggested();
  scoreEl.textContent=sd+'/13 etapas'+(errors?' · '+errors+' erro'+(errors>1?'s':''):'');
  stepsEl.innerHTML=STEPS.map((s,i)=>'<span class="g3-step'+(stepDone(i)?' done':(sug&&STEPS[i][1].includes(sug)?' now':''))+'">'+(i+1)+'. '+s[0]+(stepDone(i)?' ✓':'')+'</span>').join('');
@@ -260,4 +313,6 @@ function loop(){requestAnimationFrame(loop);if(!visible)return;const dt=Math.min
  renderer.render(scene,camera);}
 loop();
 say('<b>Montagem livre no gabinete 3D.</b> Primeiro abre a tampa lateral. Depois monta na tua ordem: eu sugiro o próximo passo e só travo o que é fisicamente impossível, tipo cooler sem CPU ou cabo sem fonte.','info');
+}
+try{init();}catch(e){fallback(e);}
 })();
