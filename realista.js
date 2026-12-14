@@ -3,7 +3,7 @@ const P=[
 {id:'placa',n:'Placa-mãe ATX',img:'img/placa-mae-real.png',x:38,y:43,w:54,need:[],label:'Bandeja do gabinete',ok:'Placa parafusada nos espaçadores, I/O shield encaixado. Espaçador fora do furo = curto atrás da placa.'},
 {id:'cpu-amd',n:'CPU AMD Ryzen',img:'img/cpu-amd.png',x:38.5,y:34.5,w:11,need:['placa'],plat:'amd',label:'Socket AM5',ok:'Triângulo com triângulo, CPU assentou sem força e a alavanca travou. AM5 é LGA: pinos no socket, contatos na CPU.'},
 {id:'cpu-intel',n:'CPU Intel Core',img:'img/cpu-intel.png',x:38.5,y:34.5,w:11,need:['placa'],plat:'intel',label:'Socket LGA1700',ok:'Entalhes alinhados, CPU assentou e a trava fechou sem forçar. Pino torto no LGA é prejuízo — nunca empurre.'},
-{id:'cooler',n:'Cooler + pasta',img:'img/cooler-real.png',x:38.5,y:34.5,w:20,need:['cpu'],label:'Sobre a CPU',ok:'Pasta no centro, parafusos em X aos poucos, cabo no CPU_FAN. Apertar um lado só empena o contato.'},
+{id:'cooler',n:'Cooler + pasta',img:'img/cooler-real.png',x:38.5,y:34.5,tx:42.5,ty:30,w:20,need:['cpu'],label:'Sobre a CPU',ok:'Pasta no centro, parafusos em X aos poucos, cabo no CPU_FAN. Apertar um lado só empena o contato.'},
 {id:'ram',n:'RAM 2×16GB',img:'img/ram-real.png',x:49.5,y:34.5,w:7,need:['placa'],label:'Slots A2 + B2',ok:'Dual channel em A2+B2, travas fecharam com clique. Depois ative XMP/EXPO na BIOS.'},
 {id:'gpu',n:'Placa de vídeo',img:'img/gpu-real.png',x:37,y:49,w:46,need:['placa'],label:'PCIe x16',ok:'GPU no PCIe x16 principal, trava fechou e bracket parafusado. Cabo do monitor vai nela, não na placa-mãe.'},
 {id:'nvme',n:'SSD NVMe M.2',img:'img/nvme-real.png',x:40,y:44,w:17,need:['placa'],label:'Slot M.2',ok:'NVMe entrou a 30°, deitou e o parafuso/dissipador prendeu. Sem forçar o conector.'},
@@ -28,7 +28,8 @@ function say(h,bad){feed.innerHTML=h;feed.classList.remove('shake');if(bad){void
 function score(){const d=done.size+cablesDone.size;$('#realScore').textContent=d+'/'+total()+' instalados · '+err+' erros';$('#realBar').style.width=(d/total()*100)+'%';
  if(d===total()){$('#realMedal').textContent='🏅 PC montado e cabeado! Medalha de técnico de bancada.';say('<b>Ligou de primeira.</b> POST ok, fans girando, vídeo na GPU. Na entrevista, explique a ordem: placa, CPU, cooler, RAM, GPU, armazenamento, fonte e cabos por último.');try{localStorage.setItem('hw-realista','done')}catch(e){}}}
 function targets(){inner.querySelectorAll('.real-target').forEach(e=>e.remove());
- P.filter(p=>(!p.plat||p.plat===plat)&&!done.has(p.id)).forEach(p=>{const b=document.createElement('button');b.className='real-target';b.style.left=p.x+'%';b.style.top=p.y+'%';b.dataset.id=p.id;b.setAttribute('aria-label',p.label);b.innerHTML='<span class="tag">'+p.label+'</span>';b.onclick=()=>{if(sel)tryInstall(sel,p.id);else say('<b>'+p.label+'.</b> Arraste a peça certa da bandeja até aqui, ou toque na peça e depois neste ponto.')};inner.appendChild(b)});
+ const cpuDone=[...done].some(d=>d.startsWith('cpu'));
+ P.filter(p=>(!p.plat||p.plat===plat)&&!done.has(p.id)&&(p.id!=='cooler'||cpuDone)).forEach(p=>{const b=document.createElement('button');b.className='real-target'+((p.id.startsWith('cpu')||p.id==='cooler')?' small':'');b.style.left=(p.tx??p.x)+'%';b.style.top=(p.ty??p.y)+'%';b.dataset.id=p.id;b.setAttribute('aria-label',p.label);b.innerHTML='<span class="tag">'+p.label+'</span>';b.onclick=()=>{if(sel)tryInstall(sel,p.id);else say('<b>'+p.label+'.</b> Arraste a peça certa da bandeja até aqui, ou toque na peça e depois neste ponto.')};inner.appendChild(b)});
  if(done.has('fonte')||done.has('ssd'))C.filter(c=>!cablesDone.has(c.id)).forEach(c=>{const b=document.createElement('button');b.className='real-target';b.style.left=c.to[0]+'%';b.style.top=c.to[1]+'%';b.dataset.cable=c.id;b.innerHTML='<span class="tag">'+c.label+'</span>';inner.appendChild(b)});}
 function trayRender(){tray.innerHTML='';P.filter(p=>!p.plat||p.plat===plat).forEach(p=>{const d=document.createElement('div');d.className='real-card'+(done.has(p.id)?' done':'')+(sel===p.id?' sel':'');d.dataset.id=p.id;d.innerHTML='<img src="'+p.img+'" alt=""><b>'+p.n+'</b>';d.addEventListener('pointerdown',e=>startDrag(e,p));d.onclick=()=>{sel=sel===p.id?null:p.id;trayRender()};tray.appendChild(d)});}
 function missing(p){return p.need.filter(n=>n==='cpu'?!([...done].some(d=>d.startsWith('cpu'))):!done.has(n))}
@@ -49,20 +50,21 @@ function plugs(){inner.querySelectorAll('.real-plug[data-drag]').forEach(e=>e.re
  d.addEventListener('pointerdown',e=>{e.preventDefault();const move=ev=>{const r=stage.getBoundingClientRect();d.style.left=((ev.clientX-r.left)/r.width*100)+'%';d.style.top=((ev.clientY-r.top)/r.height*100)+'%';
    inner.querySelectorAll('.real-target[data-cable]').forEach(t=>t.classList.toggle('hot',near(ev,t)))};
   const up=ev=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);
-   const t=[...inner.querySelectorAll('.real-target[data-cable]')].find(t=>near(ev,t));
+   const t=closestTarget(ev,'.real-target[data-cable]');
    if(t&&t.dataset.cable===c.id){cablesDone.add(c.id);d.remove();drawCable(c);say('<b>✓ Cabo '+c.n+' conectado.</b> '+c.ok);targets();plugs();score()}
    else{err++;d.style.left=c.from[0]+'%';d.style.top=c.from[1]+'%';say('<b>Conector errado.</b> O cabo '+c.n+' vai em <b>'+c.label+'</b>. Confira o formato e a trava antes de forçar.',1);score()}};
   addEventListener('pointermove',move);addEventListener('pointerup',up)});inner.appendChild(d)});}
 function near(ev,el){const r=el.getBoundingClientRect();return Math.hypot(ev.clientX-(r.left+r.width/2),ev.clientY-(r.top+r.height/2))<58}
+function closestTarget(ev,sel){let best=null,bd=58;inner.querySelectorAll(sel).forEach(t=>{const r=t.getBoundingClientRect();const d=Math.hypot(ev.clientX-(r.left+r.width/2),ev.clientY-(r.top+r.height/2));if(d<bd){bd=d;best=t}});return best}
 function startDrag(e,p){if(done.has(p.id))return;const sx=e.clientX,sy=e.clientY;let ghost=null,moved=false;
  const move=ev=>{if(Math.hypot(ev.clientX-sx,ev.clientY-sy)>8)moved=true;if(!moved)return;
   if(!ghost){ghost=document.createElement('img');ghost.src=p.img;ghost.className='real-ghost';document.body.appendChild(ghost)}
   ghost.style.left=ev.clientX+'px';ghost.style.top=ev.clientY+'px';
-  const hot=[...inner.querySelectorAll('.real-target[data-id]')].find(t=>near(ev,t));
+  const hot=closestTarget(ev,'.real-target[data-id]');
   inner.querySelectorAll('.real-target').forEach(t=>t.classList.toggle('hot',t===hot));
   ghost.style.width=hot?'170px':'130px'};
  const up=ev=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);if(ghost)ghost.remove();
-  if(!moved)return;const t=[...inner.querySelectorAll('.real-target[data-id]')].find(t=>near(ev,t));
+  if(!moved)return;const t=closestTarget(ev,'.real-target[data-id]');
   if(t)tryInstall(p.id,t.dataset.id);else say('Solte a peça sobre o ponto pulsante do conector certo. Toque no ponto para ver o nome dele.')};
  addEventListener('pointermove',move);addEventListener('pointerup',up);}
 $('#realAmd').onclick=()=>setPlat('amd');$('#realIntel').onclick=()=>setPlat('intel');

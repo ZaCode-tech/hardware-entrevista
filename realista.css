@@ -8,8 +8,8 @@
 .real-bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#22d3ee,#f59e0b);transition:width .5s}
 .real-stage{position:relative;border-radius:20px;overflow:hidden;background:#05070b;box-shadow:0 30px 70px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.08);aspect-ratio:1/1;touch-action:none;perspective:1200px}
 .real-case{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.92)}
-.real-board{position:absolute;left:11%;top:15.5%;width:54.5%;aspect-ratio:1;object-fit:contain;transform:rotateY(-4deg) rotateX(2deg);transform-origin:left center;filter:drop-shadow(14px 18px 18px rgba(0,0,0,.65));opacity:0;transition:opacity .6s,transform .6s;pointer-events:none}
-.real-board.on{opacity:1}
+.real-board{position:absolute;left:13.5%;top:17.5%;width:50.1%;aspect-ratio:1;object-fit:contain;transform:rotateY(-4deg) rotateX(2deg);transform-origin:left center;filter:drop-shadow(14px 18px 18px rgba(0,0,0,.65));opacity:0;transition:opacity .6s,transform .6s;pointer-events:none}
+.real-board.on{opacity:1;filter:contrast(1.04) saturate(1.05) drop-shadow(14px 18px 18px rgba(0,0,0,.65))}
 .real-stage.zoom .real-inner{transform:scale(1.55) translate(-6%,4%)}
 .real-inner{position:absolute;inset:0;transition:transform .5s}
 .real-piece{position:absolute;transform:translate(-50%,-50%) rotateY(-5deg);filter:drop-shadow(8px 12px 10px rgba(0,0,0,.7));pointer-events:none;animation:realSeat .55s cubic-bezier(.2,1.6,.4,1)}
@@ -21,6 +21,8 @@
 .real-target:hover .tag,.real-target:focus .tag,.real-target.hot .tag{opacity:1}
 .real-target.hot{border-color:#f59e0b;background:rgba(245,158,11,.18)}
 .real-target.done{display:none}
+.real-target.small{width:34px;height:34px}
+.real-target.small::after{inset:13px}
 .real-cables{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
 .real-cables path{fill:none;stroke-linecap:round;filter:drop-shadow(3px 5px 4px rgba(0,0,0,.6))}
 .real-cables .glow{stroke:rgba(245,158,11,.35)}
@@ -38,5 +40,5 @@
 .real-feed.shake{animation:realShake .4s}
 @keyframes realShake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .real-medal{text-align:center;font-size:1.15rem;font-weight:800;padding:14px}
-@media(max-width:640px){.real-card{flex-basis:88px}.real-target{width:40px;height:40px}}
+@media(max-width:640px){.real-card{flex-basis:88px}.real-target{width:40px;height:40px}.real-target.small{width:32px;height:32px}.real-target.small::after{inset:12px}}
 @media(prefers-reduced-motion:reduce){.real-piece,.real-target::after,.real-feed.shake{animation:none}.real-inner,.real-board{transition:none}}
