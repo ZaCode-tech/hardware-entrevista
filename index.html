@@ -9,21 +9,22 @@
 <script>try{var t=localStorage.getItem('hw-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: light)').matches)document.documentElement.dataset.theme='light'}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=7">
-<link rel="stylesheet" href="interativo.css?v=7">
-<link rel="stylesheet" href="professor.css?v=7">
-<link rel="stylesheet" href="realista.css?v=7">
-<link rel="stylesheet" href="efeitos.css?v=7">
-<link rel="stylesheet" href="motionsites.css?v=7">
-<link rel="stylesheet" href="minerados.css?v=7">
-<link rel="stylesheet" href="gabinete3d.css?v=7">
+<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="interativo.css?v=9">
+<link rel="stylesheet" href="professor.css?v=9">
+<link rel="stylesheet" href="realista.css?v=9">
+<link rel="stylesheet" href="efeitos.css?v=9">
+<link rel="stylesheet" href="motionsites.css?v=9">
+<link rel="stylesheet" href="minerados.css?v=9">
+<link rel="stylesheet" href="gabinete3d.css?v=9">
+<link rel="stylesheet" href="monitor.css?v=9">
 </head>
 <body>
 <div class="progress-bar" id="readProgress"></div>
 <header class="topbar">
   <a class="brand" href="#top"><span class="brand-mark">⌁</span><span>HARDWARE<b>NA PRÁTICA</b></span></a>
   <nav class="nav">
-    <a href="#professor">Professor</a><a href="#gabinete3d">Gabinete 3D</a><a href="#realista">Montagem real</a><a href="#interativo">Montar PC</a><a href="#missoes">Missões</a><a href="#modulos">Módulos</a><a href="#quiz">Quiz</a><a href="#entrevista">Entrevista</a><a href="#checklists">Diagnóstico</a><a href="#tabelas">Tabelas</a>
+    <a href="#professor">Professor</a><a href="#gabinete3d">Gabinete 3D</a><a href="#monitor">Monitor</a><a href="#realista">Montagem real</a><a href="#interativo">Montar PC</a><a href="#missoes">Missões</a><a href="#modulos">Módulos</a><a href="#quiz">Quiz</a><a href="#entrevista">Entrevista</a><a href="#checklists">Diagnóstico</a><a href="#tabelas">Tabelas</a>
   </nav>
   <button class="theme-btn" id="themeBtn" aria-label="Alternar modo claro e escuro"><span id="themeIcon">☀</span></button>
 </header>
@@ -77,7 +78,7 @@
   <section class="section" id="gabinete3d">
     <div class="section-head reveal"><p class="eyebrow">GABINETE 3D · GIRA, MONTA, LIGA</p>
     <h2>O gabinete em 3D, do jeito que o olho vê</h2>
-    <p>Aquário branco com vidro lateral e frontal, igual ao teu PC: gira pra ver a lateral, a traseira dos conectores, o topo do power e os SSDs atrás da bandeja. Toca na peça e ela voa e encaixa dentro do gabinete.</p></div>
+    <p>Montagem livre, do teu jeito: abre a tampa, instala placa-mãe, processador, pasta térmica, water cooler ou air cooler, RAM, placa de vídeo, armazenamento, fonte, cabos um a um e fans — só os pré-requisitos físicos travam. O professor sugere o próximo passo, sem obrigar ordem.</p></div>
     <div class="g3-wrap">
       <div class="g3-views" role="tablist" aria-label="Vistas do gabinete">
         <button data-view="lateral" class="active">Lateral vidro</button>
@@ -87,6 +88,8 @@
         <button data-view="trasaberta">Traseira aberta cabos</button>
         <button data-view="dentro">Dentro placa-mãe</button>
       </div>
+      <div class="g3-steps" id="g3Steps" aria-label="Etapas da montagem"></div>
+      <div class="g3-sticky">
       <div class="g3-stage" id="g3Stage">
         <div class="g3-hint">↻ arrasta pra girar · pinça pra zoom</div>
         <div class="g3-score" id="g3Score"></div>
@@ -98,6 +101,49 @@
         <button class="btn ghost" id="g3Reset">Desmontar ↺</button>
       </div>
       <div class="g3-feed" id="g3Feed"></div>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="section" id="monitor">
+    <div class="section-head reveal"><p class="eyebrow">MONITOR + DIAGNÓSTICO · SEM VÍDEO?</p>
+    <h2>Montou, ligou… e o monitor não deu vídeo. E agora?</h2>
+    <p>O cara monta o computador inteiro, liga, olha pro monitor e nada. Esqueceu a RAM? HDMI na placa-mãe com processador sem vídeo integrado? GPU sem cabo PCIe? Investiga pelo sintoma, corrige e religa até dar vídeo.</p></div>
+    <div class="mon-wrap">
+      <div class="mon-top">
+        <button class="btn primary" id="monPower">⏻ Ligar o PC</button>
+        <button class="btn ghost" id="monRandom">🎲 Sortear uma falha</button>
+        <button class="btn ghost" id="monChallenge">🏆 Desafio: falha aleatória</button>
+        <button class="btn ghost" id="monOk">PC conferido, sem falha</button>
+        <button class="btn ghost" id="monHint">🎓 Pista do professor</button>
+        <span class="sp"></span><span class="mon-score" id="monScore"></span>
+      </div>
+      <div class="mon-scene">
+        <div class="mon-monitor">
+          <div class="mon-frame"><div class="mon-screen" id="monScreen" data-state="off">
+            <div class="scr scr-off"></div>
+            <div class="scr scr-nosignal"><b>SEM SINAL</b><span>Verifique o cabo de vídeo</span></div>
+            <div class="scr scr-black"><span class="led-note">tela preta · sem POST</span></div>
+            <div class="scr scr-post" id="monPost"></div>
+            <div class="scr scr-bios" id="monBios"></div>
+            <div class="scr scr-desktop"><b>🖥️ Vídeo OK!</b><span>Sistema carregado · montagem aprovada</span></div>
+          </div></div>
+          <div class="mon-stand"></div><div class="mon-base"></div>
+          <div class="mon-led"><i id="monLed"></i><span id="monLedTxt">monitor em espera</span></div>
+        </div>
+        <figure class="mon-pc" id="monPc">
+          <img class="case" src="img/gabinete-real.jpg" alt="Gabinete do PC montado">
+          <div class="rgb"></div>
+          <figcaption>o PC que você montou</figcaption>
+        </figure>
+        <div class="mon-desk"></div>
+      </div>
+      <div class="mon-feed" id="monFeed"></div>
+      <h3 class="mon-h">🔍 Investigar: clica na peça ou cabo suspeito</h3>
+      <div class="mon-grid" id="monGrid"></div>
+      <h3 class="mon-h">🔧 Correção: escolhe o conserto certo</h3>
+      <div class="mon-fixes" id="monFixes"><span style="color:#9fb4c8">Liga o PC primeiro: a correção aparece depois do sintoma.</span></div>
     </div>
   </section>
 
@@ -112,7 +158,7 @@
       <div class="real-bar"><span id="realBar"></span></div>
       <div class="real-stage" id="realStage"><div class="real-inner" id="realInner">
         <img class="real-case" src="img/gabinete-real.jpg" alt="Gabinete aberto">
-        <img class="real-board" id="realBoard" src="img/placa-mae-real.png?v=7" alt="Placa-mãe">
+        <img class="real-board" id="realBoard" src="img/placa-mae-real.png?v=9" alt="Placa-mãe">
         <svg class="real-cables" id="realCables" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
       </div></div>
       <div class="real-tray" id="realTray" aria-label="Peças reais para instalar"></div>
@@ -479,14 +525,15 @@
 </footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-<script src="script.js?v=7"></script>
-<script src="interativo.js?v=7"></script>
-<script src="professor.js?v=7"></script>
-<script src="realista.js?v=7"></script>
-<script src="efeitos.js?v=7"></script>
-<script src="motionsites.js?v=7"></script>
-<script src="minerados.js?v=7"></script>
+<script src="script.js?v=9"></script>
+<script src="interativo.js?v=9"></script>
+<script src="professor.js?v=9"></script>
+<script src="realista.js?v=9"></script>
+<script src="efeitos.js?v=9"></script>
+<script src="motionsites.js?v=9"></script>
+<script src="minerados.js?v=9"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="gabinete3d.js?v=7"></script>
+<script src="gabinete3d.js?v=9"></script>
+<script src="monitor.js?v=9"></script>
 </body>
 </html>

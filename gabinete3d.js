@@ -1,148 +1,210 @@
 (()=>{ 'use strict';
 const stage=document.getElementById('g3Stage'); if(!stage) return;
-const feed=document.getElementById('g3Feed'),scoreEl=document.getElementById('g3Score'),tray=document.getElementById('g3Tray');
+const feed=document.getElementById('g3Feed'),scoreEl=document.getElementById('g3Score'),tray=document.getElementById('g3Tray'),stepsEl=document.getElementById('g3Steps');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function dica(t,tipo){try{window.dispatchEvent(new CustomEvent('professor:dica',{detail:{texto:String(t).replace(/<[^>]+>/g,''),tipo:tipo||'dica'}}))}catch(e){}}
 function say(html,tipo){feed.innerHTML=html;dica(html,tipo);}
 if(typeof THREE==='undefined'){fallback();return;}
-let renderer;
-try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});}catch(e){fallback();return;}
+let renderer; try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});}catch(e){fallback();return;}
 function fallback(){const f=document.getElementById('g3Fallback');if(f)f.style.display='block';}
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 stage.appendChild(renderer.domElement);
-const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x05090f,14,26);
+const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x05090f,15,28);
 const camera=new THREE.PerspectiveCamera(42,1,.1,100);
-scene.add(new THREE.AmbientLight(0xbfd9ff,.75));
+scene.add(new THREE.AmbientLight(0xbfd9ff,.78));
 const key=new THREE.DirectionalLight(0xffffff,1.15);key.position.set(5,8,6);key.castShadow=true;scene.add(key);
-const fill=new THREE.PointLight(0x22d3ee,.7,14);fill.position.set(-4,4,5);scene.add(fill);
-const rgbLight=new THREE.PointLight(0xff00cc,0,10);rgbLight.position.set(0,2.6,1.6);scene.add(rgbLight);
-const floor=new THREE.Mesh(new THREE.CircleGeometry(6,48),new THREE.MeshStandardMaterial({color:0x0a1420,roughness:.35,metalness:.25}));
+const fill=new THREE.PointLight(0x22d3ee,.7,15);fill.position.set(-4,4,5);scene.add(fill);
+const rgbLight=new THREE.PointLight(0xff00cc,0,11);rgbLight.position.set(0,2.6,1.8);scene.add(rgbLight);
+const floor=new THREE.Mesh(new THREE.CircleGeometry(6.5,48),new THREE.MeshStandardMaterial({color:0x0a1420,roughness:.35,metalness:.25}));
 floor.rotation.x=-Math.PI/2;floor.position.y=-.02;floor.receiveShadow=true;scene.add(floor);
 const texLoader=new THREE.TextureLoader();
 function tex(p){const t=texLoader.load(p);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t;}
 const white=new THREE.MeshStandardMaterial({color:0xf2f5f7,roughness:.38,metalness:.18});
 const dark=new THREE.MeshStandardMaterial({color:0x151b23,roughness:.55,metalness:.35});
-const glass=new THREE.MeshPhysicalMaterial({color:0xbfe9ff,transparent:true,opacity:.16,roughness:.06,metalness:0,side:THREE.DoubleSide,depthWrite:false});
+const glass=new THREE.MeshPhysicalMaterial({color:0xbfe9ff,transparent:true,opacity:.15,roughness:.06,metalness:0,side:THREE.DoubleSide,depthWrite:false});
 function box(w,h,d,mat,x,y,z,parent){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;(parent||scene).add(m);return m;}
-function texBox(w,h,d,img,x,y,z,face){const t=tex(img);const side=new THREE.MeshStandardMaterial({color:0x1a222d,roughness:.5,metalness:.3});
+function texBox(w,h,d,img,x,y,z,face,parent){const t=tex(img);const side=new THREE.MeshStandardMaterial({color:0x1a222d,roughness:.5,metalness:.3});
  const front=new THREE.MeshStandardMaterial({map:t,roughness:.42,metalness:.22});
- const mats=[side,side,side,side,front,side]; if(face==='top')mats=[side,side,front,side,side,side];
- if(face==='back')mats=[side,side,side,side,side,front];
- const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mats);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m;}
-/* ===== gabinete aquário branco: x trás(-)..frente(+), y cima, z fundo(-)..vidro lateral(+) ===== */
-const W=4.3,H=4.7,D=2.15;
-const caseG=new THREE.Group();scene.add(caseG);
-// bandeja placa-mãe + fundo
+ const mats=[side,side,side,side,front,side];if(face==='top')mats=[side,side,front,side,side,side];if(face==='back')mats=[side,side,side,side,side,front];
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mats);m.position.set(x||0,y||0,z||0);m.castShadow=true;m.receiveShadow=true;(parent||scene).add(m);return m;}
+/* gabinete: x trás(-)..frente(+), z fundo(-)..vidro lateral(+) */
+const W=4.3,H=4.7,D=2.15,caseG=new THREE.Group();scene.add(caseG);
 box(W-.15,H-.25,.08,new THREE.MeshStandardMaterial({color:0xe8edf1,roughness:.5,metalness:.15}),0,H/2,-D/2+.12,caseG);
-// cobertura fonte (shroud)
 box(W-.3,1.05,D-.25,white,0,.55,0,caseG);
-// topo, base, frente sólida parcial, traseira
 box(W,.1,D,white,0,H,0,caseG);box(W,.12,D,white,0,.02,0,caseG);
-box(.1,H,.55,white,W/2,H/2,-D/2+.28,caseG); // coluna frontal sólida (lado fundo)
-box(.08,H,D,white,-W/2,H/2,0,caseG); // traseira
-// vidros lateral + frontal
-const glassSide=box(W-.25,H-.35,.035,glass,0,H/2,D/2,caseG);glassSide.castShadow=false;
+box(.1,H,.55,white,W/2,H/2,-D/2+.28,caseG);box(.08,H,D,white,-W/2,H/2,0,caseG);
 const glassFront=box(.035,H-.35,D-.6,glass,W/2,H/2,.28,caseG);glassFront.castShadow=false;
-// molduras brancas
-[[0,H,D/2,W,.12,.1],[0,.08,D/2,W,.14,.1],[-W/2,H/2,D/2,.12,H,.1],[W/2,H/2,D/2,.12,H,.1],[W/2,H,0,.1,.12,D],[W/2,.08,0,.1,.14,D]].forEach(a=>box(a[3],a[4],a[5],white,a[0],a[1],a[2],caseG));
-// pés
+/* tampa lateral com dobradiça na traseira (grupo pivot) */
+const lid=new THREE.Group();lid.position.set(-W/2,0,D/2);caseG.add(lid);
+const lidGlass=box(W-.25,H-.35,.035,glass,W/2,H/2,0,lid);lidGlass.castShadow=false;
+box(W,.12,.1,white,W/2,H,0,lid);box(W,.14,.1,white,W/2,.08,0,lid);
+box(.12,H,.1,white,.06,H/2,0,lid);box(.12,H,.1,white,W-.06,H/2,0,lid);
+const lidHandle=box(.08,.5,.14,dark,W-.18,H/2,.08,lid);
+[[W/2,H,0,.1,.12,D],[W/2,.08,0,.1,.14,D]].forEach(a=>box(a[3],a[4],a[5],white,a[0],a[1],a[2],caseG));
 [[-1.8,-.8],[1.8,-.8],[-1.8,.8],[1.8,.8]].forEach(p=>box(.45,.14,.35,dark,p[0],-.06,p[1],caseG));
-// topo: power, USB, áudio (como na foto)
 const powerBtn=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.05,28),new THREE.MeshStandardMaterial({color:0x222a34,emissive:0x2563eb,emissiveIntensity:.35,roughness:.3}));
 powerBtn.position.set(1.75,H+.06,.72);caseG.add(powerBtn);
 [[1.35,.72],[1.05,.72]].forEach(p=>box(.26,.04,.12,dark,p[0],H+.055,p[1],caseG));
 [.45,.18].forEach(z=>{const j=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.04,18),dark);j.position.set(1.72,H+.055,z);caseG.add(j);});
-// grelha topo
 for(let i=0;i<9;i++)box(2.6,.025,.07,dark,-.45,H+.055,-.75+i*.17,caseG);
-// traseira: I/O placa-mãe, slots PCIe, fonte+chave, grelha fan
 box(.06,1.25,.62,new THREE.MeshStandardMaterial({color:0xc7ced6,metalness:.7,roughness:.3}),-W/2-.02,3.55,-.62,caseG);
-const portCols=[0x111827,0x2563eb,0x111827,0x16a34a,0xdc2626,0x111827];
-portCols.forEach((c,i)=>box(.05,.16,.2,new THREE.MeshStandardMaterial({color:c,roughness:.4}),-W/2-.06,4.02-i*.2,-.62,caseG));
+[0x111827,0x2563eb,0x111827,0x16a34a,0xdc2626,0x111827].forEach((c,i)=>box(.05,.16,.2,new THREE.MeshStandardMaterial({color:c,roughness:.4}),-W/2-.06,4.02-i*.2,-.62,caseG));
 for(let i=0;i<5;i++)box(.05,.13,1.25,new THREE.MeshStandardMaterial({color:i===1?0xf43f5e:0xd7dde5,metalness:.55,roughness:.35}),-W/2-.03,2.15-i*.24,-.05,caseG);
-box(.06,.95,1.35,dark,-W/2-.02,.62,-.1,caseG);
-box(.05,.22,.3,dark,-W/2-.07,.88,.32,caseG); // chave fonte
-box(.05,.3,.34,dark,-W/2-.07,.5,.32,caseG); // tomada
+box(.06,.95,1.35,dark,-W/2-.02,.62,-.1,caseG);box(.05,.22,.3,dark,-W/2-.07,.88,.32,caseG);box(.05,.3,.34,dark,-W/2-.07,.5,.32,caseG);
 const rearGrill=new THREE.Mesh(new THREE.TorusGeometry(.42,.035,10,40),white);rearGrill.position.set(-W/2-.04,3.55,.48);rearGrill.rotation.y=Math.PI/2;caseG.add(rearGrill);
-/* ===== peças ===== */
+/* fans */
 const fans=[];
 function makeFan(r){const g=new THREE.Group();
- const ring=new THREE.Mesh(new THREE.TorusGeometry(r,r*.13,12,42),new THREE.MeshStandardMaterial({color:0xf4f7fa,roughness:.35,emissive:0x111111}));
- g.add(ring);
+ g.add(new THREE.Mesh(new THREE.TorusGeometry(r,r*.13,12,42),new THREE.MeshStandardMaterial({color:0xf4f7fa,roughness:.35,emissive:0x111111})));
  const disc=new THREE.Mesh(new THREE.CircleGeometry(r*.96,40),new THREE.MeshStandardMaterial({map:tex('img/fan-real.png'),transparent:true,side:THREE.DoubleSide,emissive:0x222222,emissiveIntensity:.25}));
  g.add(disc);fans.push(disc);return g;}
-const parts={};
-function reg(id,group,order,need,label,ok){group.visible=false;scene.add(group);parts[id]={id,group,order,need,label,ok,done:false,home:group.position.clone()};}
-// placa-mãe vertical
-let g=new THREE.Group();const board=texBox(3.25,3.05,.09,'img/placa-mae-real.jpg',0,0,0);scene.remove(board);g.add(board);g.position.set(-.32,2.72,-.82);reg('placa',g,1,[],'Placa-mãe','Placa-mãe nos espaçadores, I/O alinhado na traseira. Sem espaçador, curto na certa.');
-// CPU
-g=new THREE.Group();const cpu=texBox(.62,.62,.09,'img/cpu-amd.jpg',0,0,0);scene.remove(cpu);g.add(cpu);g.position.set(-1.02,3.62,-.72);reg('cpu',g,2,['placa'],'CPU Ryzen','CPU no socket, triângulo com triângulo, alavanca travada sem forçar.');
-// cooler torre
-g=new THREE.Group();const cooler=texBox(.98,1.42,.95,'img/cooler-real.jpg',0,0,0);scene.remove(cooler);g.add(cooler);
-const cf=makeFan(.42);cf.position.set(0,0,.5);g.add(cf);g.position.set(-1.02,3.62,-.18);reg('cooler',g,3,['cpu'],'Cooler torre','Pasta térmica, cooler parafusado em X, fan soprando pra traseira.');
-// RAM vertical x2
-g=new THREE.Group();[-.14,.14].forEach(dx=>{const r=texBox(.13,1.55,.62,'img/ram-real.jpg',dx,0,0);scene.remove(r);g.add(r);});g.position.set(.48,3.55,-.62);reg('ram',g,4,['placa'],'RAM 2×16GB','RAM nos slots A2+B2, clique dos dois lados: dual channel.');
-// GPU horizontal
-g=new THREE.Group();const gpu=texBox(2.65,.58,1.08,'img/gpu-real.jpg',0,0,0,'top');scene.remove(gpu);g.add(gpu);
+/* ===== itens instaláveis (montagem livre, só pré-requisitos físicos) ===== */
+const items={};
+function reg(id,group,step,label,img,need,ok,explain){group.visible=false;scene.add(group);
+ items[id]={id,group,step,label,img,need:need||[],ok,explain,done:false,home:group.position.clone()};}
+let g;
+g=new THREE.Group();texBox(3.25,3.05,.09,'img/placa-mae-real.jpg',0,0,0,null,g);g.position.set(-.32,2.72,-.82);
+reg('placa',g,2,'Placa-mãe','img/placa-mae-real.png',['tampa'],'Placa-mãe nos espaçadores, I/O alinhado na traseira. Sem espaçador, curto na certa.','Primeiro confere os espaçadores na bandeja, encaixa o espelho I/O e parafusa em cruz, sem apertar demais.');
+g=new THREE.Group();texBox(.62,.62,.09,'img/cpu-amd.jpg',0,0,0,null,g);g.position.set(-1.02,3.62,-.72);
+reg('cpu',g,3,'Processador','img/cpu-amd.png',['tampa','placa'],'CPU no socket, triângulo com triângulo, alavanca travada sem forçar.','Levanta a alavanca, alinha o triângulo da CPU com o do socket, solta e trava. Se precisou forçar, tá errado.');
+/* pasta térmica: gota + espalhamento */
+g=new THREE.Group();
+const drop=new THREE.Mesh(new THREE.SphereGeometry(.09,20,16),new THREE.MeshStandardMaterial({color:0xd6dde6,roughness:.25,metalness:.55}));
+drop.position.set(0,.16,.12);g.add(drop);
+const spread=new THREE.Mesh(new THREE.CircleGeometry(.2,28),new THREE.MeshStandardMaterial({color:0xc9d4e2,roughness:.3,metalness:.5,transparent:true,opacity:.95}));
+spread.position.set(0,0,.065);spread.scale.setScalar(.15);g.add(spread);
+const syringe=new THREE.Group();const sb=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.55,14),new THREE.MeshStandardMaterial({color:0xf59e0b,roughness:.4}));syringe.add(sb);
+const tip=new THREE.Mesh(new THREE.ConeGeometry(.045,.16,14),dark);tip.position.y=-.35;tip.rotation.x=Math.PI;syringe.add(tip);
+syringe.position.set(.28,.55,.35);syringe.rotation.z=.5;g.add(syringe);
+g.position.set(-1.02,3.62,-.66);
+reg('pasta',g,4,'Pasta térmica','img/cpu-amd.png',['cpu'],'Gota tamanho grão de ervilha no centro. O cooler espalha na pressão.','Pasta demais vaza, de menos esquenta. Uma gota no centro e o cooler faz o resto.');
+/* air cooler */
+g=new THREE.Group();texBox(.98,1.42,.95,'img/cooler-real.jpg',0,0,0,null,g);
+const cf=makeFan(.42);cf.position.set(0,0,.5);g.add(cf);g.position.set(-1.02,3.62,-.18);
+reg('aircooler',g,5,'Air cooler','img/cooler-real.png',['pasta'],'Air cooler parafusado em X, fan soprando pra traseira.','Tira o plástico da base, parafusa em X aos poucos e liga o fan no CPU_FAN.');
+/* water cooler: bloco + radiador topo + mangueiras */
+g=new THREE.Group();
+const block=new THREE.Mesh(new THREE.CylinderGeometry(.34,.38,.28,28),new THREE.MeshStandardMaterial({color:0x1c2735,roughness:.3,metalness:.5,emissive:0x0e7490,emissiveIntensity:.35}));
+block.rotation.x=Math.PI/2;block.position.set(0,0,.12);g.add(block);
+texBox(2.3,.16,.85,'img/fan-real.jpg',.55,1.02,-.1,'top',g);
+[-.05,1.15].forEach(x=>{const f=makeFan(.4);f.position.set(x,.9,-.1);f.rotation.x=Math.PI/2;g.add(f);});
+function tube(parent,pts,color,r){const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(p[0],p[1],p[2])));
+ const m=new THREE.Mesh(new THREE.TubeGeometry(curve,40,r||.05,8),new THREE.MeshStandardMaterial({color:color,roughness:.5}));m.castShadow=true;parent.add(m);return{mesh:m,curve};}
+tube(g,[[.18,.18,.2],[.75,.75,.25],[.35,1.0,0]],0x111827,.055);
+tube(g,[[-.18,.18,.2],[.15,.8,.35],[.75,1.0,.05]],0x1f2937,.055);
+g.position.set(-1.02,3.62,-.55);
+reg('watercooler',g,5,'Water cooler','img/fan-real.png',['pasta'],'Water cooler: bloco na CPU, radiador no topo soprando pra fora.','Bloco firme sem apertar demais, radiador no topo e bomba no CPU_FAN ou AIO_PUMP.');
+g=new THREE.Group();[-.14,.14].forEach(dx=>texBox(.13,1.55,.62,'img/ram-real.jpg',dx,0,0,null,g));g.position.set(.48,3.55,-.62);
+reg('ram',g,6,'RAM 2×16GB','img/ram-real.png',['tampa','placa'],'RAM nos slots A2+B2, clique dos dois lados: dual channel.','Alinha o entalhe, pressiona as pontas até clicar. A2+B2 pra dual channel.');
+g=new THREE.Group();texBox(2.65,.58,1.08,'img/gpu-real.jpg',0,0,0,'top',g);
 box(2.65,.5,.06,new THREE.MeshStandardMaterial({color:0xe8edf1,roughness:.35,metalness:.3}),0,-.02,.56,g);
-g.position.set(-.35,1.78,-.18);reg('gpu',g,5,['placa'],'Placa de vídeo','GPU no PCIe x16 até a trava clicar, parafusada na traseira.');
-// NVMe
-g=new THREE.Group();const nv=texBox(.95,.3,.06,'img/nvme-real.jpg',0,0,0);scene.remove(nv);g.add(nv);g.position.set(-.55,2.45,-.72);reg('nvme',g,6,['placa'],'SSD NVMe','NVMe a 30 graus no M.2, abaixa e parafusa a ponta.');
-// fonte atrás embaixo
-g=new THREE.Group();const psu=texBox(1.75,1.0,1.65,'img/fonte-real.jpg',0,0,0);scene.remove(psu);g.add(psu);g.position.set(-1.12,.62,-.08);reg('fonte',g,7,[],'Fonte 650W','Fonte atrás embaixo, fan pra baixo, chave acessível na traseira.');
-// SSD atrás da bandeja
-g=new THREE.Group();const ssd=texBox(.75,1.05,.12,'img/ssd-real.jpg',0,0,0,'back');scene.remove(ssd);g.add(ssd);
-const hd=texBox(.8,1.1,.16,'img/hd-real.jpg',.95,-.15,0,'back');scene.remove(hd);g.add(hd);
-g.position.set(.75,2.9,-1.02);reg('ssd',g,8,['fonte'],'SSD + HD atrás','SSDs atrás da bandeja, como no teu PC: SATA dados + energia.');
-// fans frente/lateral/topo/baixo
+g.position.set(-.35,1.78,-.18);
+reg('gpu',g,7,'Placa de vídeo','img/gpu-real.png',['tampa','placa'],'GPU no PCIe x16 até a trava clicar, parafusada na traseira.','Encaixa reta no PCIe x16, trava clica, parafusa o bracket. Cabo de vídeo vai nela.');
+g=new THREE.Group();texBox(.95,.3,.06,'img/nvme-real.jpg',0,0,0,null,g);g.position.set(-.55,2.45,-.72);
+reg('nvme',g,8,'SSD NVMe','img/nvme-real.png',['tampa','placa'],'NVMe a 30 graus no M.2, abaixa e parafusa a ponta.','Entra inclinado no M.2, abaixa devagar e parafusa. Sem forçar o conector.');
+g=new THREE.Group();texBox(.75,1.05,.12,'img/ssd-real.jpg',0,0,0,'back',g);g.position.set(.55,2.95,-1.02);
+reg('ssd',g,8,'SSD SATA','img/ssd-real.png',['tampa'],'SSD SATA atrás da bandeja, como no teu PC.','Atrás da bandeja fica escondido e com cabo curto. Depois SATA dados + energia.');
+g=new THREE.Group();texBox(.8,1.1,.16,'img/hd-real.jpg',0,0,0,'back',g);g.position.set(1.45,2.75,-1.02);
+reg('hd',g,8,'HD 3,5"','img/hd-real.png',['tampa'],'HD na baia, parafusado dos lados pra não vibrar.','HD vibra: parafusa firme e deixa o cabo com folga, sem dobrar o conector SATA.');
+g=new THREE.Group();texBox(1.75,1.0,1.65,'img/fonte-real.jpg',0,0,0,null,g);g.position.set(-1.12,.62,-.08);
+reg('fonte',g,9,'Fonte 650W','img/fonte-real.png',['tampa'],'Fonte atrás embaixo, fan pra baixo, chave acessível na traseira.','Fan da fonte pra baixo puxando ar frio, chave e tomada alinhadas na traseira.');
+/* cabos um a um */
+const cableDefs=[
+ ['c24','Cabo 24 pinos',[[-.6,.95,.25],[.9,1.15,.45],[1.18,3.3,.1],[1.05,3.75,-.55]],0xf8fafc,.07,['fonte','placa'],'24 pinos na borda da placa até a trava clicar. É a energia principal da placa-mãe.'],
+ ['ceps','Cabo EPS CPU',[[-1.5,1.05,-.45],[-1.95,2.6,-.65],[-1.72,4.28,-.72]],0xf8fafc,.055,['fonte','placa'],'EPS 4+4 no topo da placa, alimenta o processador. EPS não é PCIe!'],
+ ['cpcie','Cabo PCIe GPU',[[-.4,.95,.45],[.65,1.3,.65],[.72,1.95,.28]],0xf8fafc,.055,['fonte','gpu'],'PCIe 6+2 na placa de vídeo até travar. Sem ele, GPU sem vídeo ou nem liga.'],
+ ['csatae','SATA energia',[[-.5,.8,-.7],[.35,1.7,-1.0],[.6,2.55,-1.05]],0x111827,.04,['fonte'],'SATA energia alimenta SSD e HD. Conector em L, só entra de um jeito.'],
+ ['csatad','SATA dados',[[.6,3.3,-1.0],[1.05,2.5,-.85],[1.02,2.05,-.7]],0x1f2937,.035,['placa'],'SATA dados liga o SSD/HD na placa-mãe. Cabo fino, sem dobrar forte.'],
+ ['cfp','Front panel',[[1.3,1.1,.55],[1.45,1.7,-.2],[1.18,1.35,-.68]],0x374151,.032,['placa'],'Front panel: Power SW, Reset e LEDs seguindo o manual. Polaridade só importa nos LEDs.'],
+ ['ccpufan','Cabo CPU_FAN',[[-1.02,4.25,.25],[-.45,4.42,-.4],[-.1,4.28,-.7]],0x111827,.03,['placa'],'CPU_FAN ligado: sem ele a placa pode nem dar boot por proteção.']];
+const cableAnims={};
+cableDefs.forEach(c=>{const gg=new THREE.Group();const t=tube(gg,c[2],c[3],c[4]);
+ const plug=box(.17,.13,.17,new THREE.MeshStandardMaterial({color:0x111827,roughness:.4}),c[2][0][0],c[2][0][1],c[2][0][2],gg);
+ cableAnims[c[0]]={tube:t.mesh,curve:t.curve,plug};
+ reg(c[0],gg,10,c[1],'img/conectores.jpg',c[5].concat(['tampa']),c[6],c[6]);});
 g=new THREE.Group();
 [[1.92,3.55,.35,-Math.PI/2],[1.92,2.25,.35,-Math.PI/2]].forEach(p=>{const f=makeFan(.52);f.position.set(p[0],p[1],p[2]);f.rotation.y=p[3];g.add(f);});
 [[-1.15,1.18,.45],[.65,1.18,.45]].forEach(p=>{const f=makeFan(.5);f.position.set(p[0],p[1],p[2]);f.rotation.x=-Math.PI/2;g.add(f);});
 const tf=makeFan(.48);tf.position.set(-.6,4.58,0);tf.rotation.x=Math.PI/2;g.add(tf);
 const bf=makeFan(.48);bf.position.set(-1.78,3.55,.48);bf.rotation.y=Math.PI/2;g.add(bf);
-reg('fans',g,9,['placa'],'Fans RGB','Frente e baixo entra ar, topo e traseira sai. Fluxo certo, PC frio.');
-// cabos
-g=new THREE.Group();
-function cable(points,color,r){const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(p[0],p[1],p[2])));
- const m=new THREE.Mesh(new THREE.TubeGeometry(curve,42,r||.045,8),new THREE.MeshStandardMaterial({color:color,roughness:.55}));m.castShadow=true;g.add(m);return m;}
-cable([[-.6,.95,.25],[.9,1.15,.45],[1.18,3.3,.1],[1.05,3.75,-.55]],0xf8fafc,.07); // 24 pinos
-cable([[-1.5,1.05,-.45],[-1.95,2.6,-.65],[-1.72,4.28,-.72]],0xf8fafc,.055); // EPS
-cable([[-.4,.95,.45],[.65,1.3,.65],[.72,1.95,.28]],0xf8fafc,.055); // PCIe GPU
-cable([[-.5,.8,-.7],[.35,1.7,-1.0],[.72,2.55,-1.05]],0x111827,.04); // SATA energia
-cable([[.72,3.25,-1.0],[1.05,2.5,-.85],[1.02,2.05,-.7]],0x1f2937,.035); // SATA dados
-cable([[-1.02,4.25,.25],[-.45,4.42,-.4],[-.1,4.28,-.7]],0x111827,.03); // CPU_FAN
-reg('cabos',g,10,['fonte','gpu','ssd','fans'],'Cabos','24 pinos, EPS, PCIe da GPU, SATA e fans: cada cabo no conector certo. EPS não é PCIe!');
-const orderList=Object.values(parts).sort((a,b)=>a.order-b.order);
-/* ===== bandeja / estado ===== */
-let done=0,errors=0,powered=false;const total=orderList.length;
-const imgs={placa:'img/placa-mae-real.png',cpu:'img/cpu-amd.png',cooler:'img/cooler-real.png',ram:'img/ram-real.png',gpu:'img/gpu-real.png',nvme:'img/nvme-real.png',fonte:'img/fonte-real.png',ssd:'img/ssd-real.png',fans:'img/fan-real.png',cabos:'img/fonte-real.png'};
-orderList.forEach(p=>{const b=document.createElement('button');b.className='g3-part';b.id='g3-'+p.id;
- b.innerHTML='<img src="'+imgs[p.id]+'" alt=""><span>'+p.label+'</span>';b.onclick=()=>install(p,b);tray.appendChild(b);});
-function updateScore(){scoreEl.textContent=done+'/'+total+' peças'+(errors?' · '+errors+' erro'+(errors>1?'s':''):'');}
-updateScore();
-let animating=null;
-function install(p,btn){
- if(p.done||animating)return;
- const missing=p.need.filter(n=>!parts[n].done);
- if(missing.length){errors++;updateScore();say('<b>Ainda não.</b> Antes de '+p.label+', instala: <b>'+missing.map(m=>parts[m].label).join(', ')+'</b>. Ordem de bancada evita retrabalho.','erro');return;}
- p.done=true;done++;btn.classList.add('done');updateScore();
- const grp=p.group;grp.visible=true;
- const home=p.home.clone();
- if(reduced){grp.position.copy(home);finishInstall(p);return;}
- const start=home.clone().add(new THREE.Vector3(1.6,1.5,3.4));grp.position.copy(start);grp.scale.setScalar(.55);grp.rotation.y=.7;
- animating={grp,start,home,t:0,p};
-}
-function finishInstall(p){say('<b>✓ '+p.label+' no lugar.</b> '+p.ok+(done===total?' Montagem completa: aperta <b>Ligar o PC</b>.':''),'acerto');}
-/* ===== câmera / orbit ===== */
-let theta=.72,phi=1.12,radius=10.5;const target=new THREE.Vector3(0,2.35,0);
-let camAnim=null;
+reg('fans',g,11,'Fans / acessórios','img/fan-real.png',['tampa'],'Frente e baixo entra ar, topo e traseira sai. Fluxo certo, PC frio.','Confere a seta do fan: frente/baixo soprando pra dentro, topo/traseira pra fora.');
+/* etapas (placar) — montagem livre, etapa completa quando itens dela prontos */
+const STEPS=[['Abrir tampa',['tampa']],['Placa-mãe',['placa']],['Processador',['cpu']],['Pasta térmica',['pasta']],
+ ['Cooler (air ou water)',['aircooler','watercooler']],['RAM',['ram']],['Placa de vídeo',['gpu']],
+ ['NVMe / SSD / HD',['nvme','ssd','hd']],['Fonte',['fonte']],
+ ['Cabos',['c24','ceps','cpcie','csatae','csatad','cfp','ccpufan']],['Fans / acessórios',['fans']],
+ ['Fechar tampa',['fechar']],['Ligar',['ligar']]];
+const state={tampa:false,fechar:false,ligar:false,cooler:null};
+let errors=0,powered=false,animating=null,lidAnim=null;
+function stepDone(i){const ids=STEPS[i][1];
+ if(i===4)return !!(items.aircooler.done||items.watercooler.done);
+ return ids.every(id=>state[id]||(items[id]&&items[id].done));}
+function stepsDone(){return STEPS.filter((s,i)=>stepDone(i)).length;}
+function missingFor(it){const m=it.need.filter(n=>!(state[n]||(items[n]&&items[n].done)));
+ if((it.id==='csatae'||it.id==='csatad')&&!items.ssd.done&&!items.hd.done)m.push('ssd');
+ if(it.id==='ccpufan'&&!items.aircooler.done&&!items.watercooler.done)m.push('aircooler');
+ return m;}
+function labelOf(id){return id==='tampa'?'abrir a tampa':items[id]?items[id].label:id;}
+function suggested(){ /* sugestão do professor, sem travar */
+ const pref=['tampa','placa','cpu','pasta','aircooler','ram','gpu','nvme','ssd','hd','fonte','c24','ceps','cpcie','csatae','csatad','cfp','ccpufan','fans'];
+ for(const id of pref){if(id==='tampa'&&!state.tampa)return id;
+  if(items[id]&&!items[id].done&&!missingFor(items[id]).length&&!(id==='aircooler'&&items.watercooler.done))return id;}
+ if(!state.fechar&&stepsDone()>=11)return'fechar'; if(state.fechar&&!state.ligar)return'ligar'; return null;}
+/* bandeja */
+const trayBtns={};
+function addBtn(id,label,img,fn){const b=document.createElement('button');b.className='g3-part';b.id='g3-'+id;
+ b.innerHTML='<img src="'+img+'" alt=""><span>'+label+'</span>';b.onclick=fn;tray.appendChild(b);trayBtns[id]=b;return b;}
+addBtn('tampa','Abrir tampa','img/gabinete-real.png',()=>toggleLid(true));
+Object.values(items).sort((a,b)=>a.step-b.step).forEach(it=>addBtn(it.id,it.label,it.img,()=>install(it)));
+addBtn('fechar','Fechar tampa','img/gabinete-real.png',()=>toggleLid(false));
+addBtn('ligar','⏻ Ligar PC','img/fonte-real.png',powerOn);
+function refresh(){const sd=stepsDone(),sug=suggested();
+ scoreEl.textContent=sd+'/13 etapas'+(errors?' · '+errors+' erro'+(errors>1?'s':''):'');
+ stepsEl.innerHTML=STEPS.map((s,i)=>'<span class="g3-step'+(stepDone(i)?' done':(sug&&STEPS[i][1].includes(sug)?' now':''))+'">'+(i+1)+'. '+s[0]+(stepDone(i)?' ✓':'')+'</span>').join('');
+ const now=stepsEl.querySelector('.now');if(now)now.scrollIntoView({block:'nearest',inline:'center',behavior:reduced?'auto':'smooth'});
+ Object.keys(trayBtns).forEach(id=>{const b=trayBtns[id];b.classList.toggle('suggested',id===sug);
+  const done=id==='tampa'?state.tampa:id==='fechar'?state.fechar:id==='ligar'?state.ligar:items[id]&&items[id].done;
+  b.classList.toggle('done',!!done);
+  const locked=items[id]&&missingFor(items[id]).length>0;b.classList.toggle('locked',!!locked);});}
+function professorNext(prefix){const sug=suggested();
+ if(!sug){say(prefix+' <b>Montagem completa!</b> Gira o gabinete e confere lateral, traseira e topo.','acerto');return;}
+ const nome=sug==='tampa'?'abrir a tampa lateral':sug==='fechar'?'fechar a tampa':sug==='ligar'?'ligar o PC':items[sug].label;
+ const exp=items[sug]?items[sug].explain:'';
+ say(prefix+' <b>Sugestão do professor:</b> agora '+nome+'. '+exp+' <i>Mas a ordem é tua, só pré-requisito físico trava.</i>','acerto');}
+function toggleLid(open){
+ if(animating||lidAnim)return;
+ if(open&&state.tampa){say('<b>Tampa já aberta.</b> Manda ver na montagem.','info');return;}
+ if(!open&&!state.tampa){say('<b>Tampa já fechada.</b> Abre primeiro pra montar dentro.','info');return;}
+ if(!open&&stepsDone()<11){errors++;refresh();
+  say('<b>Calma.</b> Fechar agora esconde peça faltando. Termina peças, cabos e fans, confere tudo e aí fecha.','erro');return;}
+ lidAnim={from:lid.rotation.y,to:open?-1.95:0,t:0,open};
+ if(reduced){lid.rotation.y=lidAnim.to;lidAnim=null;finishLid(open);}}
+function finishLid(open){if(open){state.tampa=true;professorNext('<b>✓ Tampa aberta.</b> Lateral removida, interior livre.');}
+ else{state.fechar=true;professorNext('<b>✓ Tampa fechada.</b> Vidro no lugar, parafusos de mão apertados.');}refresh();}
+function install(it){
+ if(it.done||animating||lidAnim)return;
+ if((it.id==='aircooler'&&items.watercooler.done)||(it.id==='watercooler'&&items.aircooler.done)){
+  say('<b>Cooler já escolhido.</b> Um só: ou air ou water. Pra trocar, desmonta e monta de novo.','info');return;}
+ const missing=missingFor(it);
+ if(missing.length){errors++;refresh();
+  say('<b>Ainda não dá fisicamente.</b> Antes de '+it.label+', falta: <b>'+missing.map(labelOf).join(', ')+'</b>. '+it.explain,'erro');return;}
+ it.done=true;if(it.step===5)state.cooler=it.id;
+ const grp=it.group;grp.visible=true;const home=it.home.clone();
+ if(it.id==='pasta'){animating={kind:'pasta',grp,t:0,it};refresh();return;}
+ if(cableAnims[it.id]){const ca=cableAnims[it.id];const total=ca.tube.geometry.index?ca.tube.geometry.index.count:0;
+  animating={kind:'cable',grp,t:0,it,ca,total};refresh();return;}
+ if(reduced){grp.position.copy(home);finishInstall(it);refresh();return;}
+ const start=home.clone().add(new THREE.Vector3(1.5,1.4,3.2));grp.position.copy(start);grp.scale.setScalar(.55);grp.rotation.y=.7;
+ animating={kind:'fly',grp,start,home,t:0,it};refresh();}
+function finishInstall(it){professorNext('<b>✓ '+it.label+' no lugar.</b> '+it.ok);refresh();}
+/* câmera */
+let theta=.72,phi=1.12,radius=10.5;const target=new THREE.Vector3(0,2.35,0);let camAnim=null;
 function applyCam(){camera.position.set(target.x+radius*Math.sin(phi)*Math.sin(theta),target.y+radius*Math.cos(phi),target.z+radius*Math.sin(phi)*Math.cos(theta));camera.lookAt(target);}
-const views={
- lateral:{t:.72,p:1.12,r:10.5,nome:'Lateral de vidro: placa, GPU, cooler, RAM e fans, como olhar teu PC de frente.'},
+const views={lateral:{t:.72,p:1.12,r:10.5,nome:'Lateral: placa, GPU, cooler, RAM e fans, como olhar o PC de frente.'},
  traseira:{t:-1.85,p:1.18,r:10,nome:'Traseira: I/O da placa-mãe, slots PCIe, fonte com chave e tomada. Vídeo vai na GPU, não na placa.'},
  topo:{t:.45,p:.38,r:10.5,nome:'Topo: botão power, USB e áudio, grelha de saída de ar quente.'},
- frente:{t:1.62,p:1.15,r:10,nome:'Frente de vidro: fans puxando ar frio pra dentro.'},
- trasaberta:{t:2.75,p:1.12,r:10.5,nome:'Traseira aberta: SSDs atrás da bandeja e cabos escondidos, igual ao teu gabinete.'},
+ frente:{t:1.62,p:1.15,r:10,nome:'Frente: fans puxando ar frio pra dentro.'},
+ trasaberta:{t:2.75,p:1.12,r:10.5,nome:'Traseira aberta: SSDs atrás da bandeja e cabos escondidos.'},
  dentro:{t:.35,p:1.22,r:6.2,nome:'Dentro da placa-mãe: socket, slots RAM, PCIe x16, M.2 e conectores de perto.'}};
 function goView(name,btn){const v=views[name];if(!v)return;
  document.querySelectorAll('.g3-views button').forEach(b=>b.classList.toggle('active',b===btn));
@@ -158,32 +220,44 @@ el.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;point
  if(!drag)return;theta-=(e.clientX-drag.x)*.008;phi=Math.max(.18,Math.min(1.52,phi-(e.clientY-drag.y)*.006));drag={x:e.clientX,y:e.clientY};applyCam();});
 ['pointerup','pointercancel'].forEach(ev=>el.addEventListener(ev,e=>{pointers.delete(e.pointerId);drag=null;pinch=0;}));
 el.addEventListener('wheel',e=>{e.preventDefault();radius=Math.max(5.5,Math.min(15,radius+e.deltaY*.01));applyCam();},{passive:false});
-/* ===== ligar / desmontar ===== */
-document.getElementById('g3Power').onclick=()=>{
- if(done<total){const next=orderList.find(p=>!p.done);say('<b>Não liga ainda.</b> Faltam '+(total-done)+' itens. Próximo: <b>'+next.label+'</b>. Na bancada, conferir antes de energizar.','erro');return;}
- powered=true;powerBtn.material.emissiveIntensity=2.2;
- feed.innerHTML='<b>⏻ POST OK.</b><div class="g3-post">CPU detectada ✓\nRAM 32GB dual channel ✓\nGPU Radeon ✓\nNVMe boot ✓\nFans girando · RGB aceso</div>';
- dica('POST OK. CPU, RAM, GPU e NVMe detectados. É assim que você confirma a montagem na entrevista.','acerto');};
-document.getElementById('g3Reset').onclick=()=>{done=0;errors=0;powered=false;powerBtn.material.emissiveIntensity=.35;rgbLight.intensity=0;
- orderList.forEach(p=>{p.done=false;p.group.visible=false;document.getElementById('g3-'+p.id).classList.remove('done');});
- updateScore();say('<b>Desmontado.</b> Começa pela placa-mãe nos espaçadores, ou pela fonte atrás embaixo. Gira o gabinete pra ver todos os lados.','info');};
-/* ===== loop / resize ===== */
+/* ligar / desmontar */
+function powerOn(){
+ if(state.ligar)return;
+ if(!state.fechar){errors++;refresh();say('<b>Não liga ainda.</b> Fecha a tampa primeiro e confere se não ficou cabo solto encostando em fan.','erro');return;}
+ state.ligar=true;powered=true;powerBtn.material.emissiveIntensity=2.2;refresh();
+ feed.innerHTML='<b>⏻ POST OK — 13/13 etapas.</b><div class="g3-post">CPU detectada ✓\nRAM 32GB dual channel ✓\nGPU Radeon ✓\nNVMe boot ✓\nFans girando · RGB aceso</div>';
+ dica('POST OK, treze de treze etapas. CPU, RAM, GPU e NVMe detectados. É assim que você confirma a montagem na entrevista.','acerto');}
+document.getElementById('g3Power').onclick=powerOn;
+document.getElementById('g3Reset').onclick=()=>{errors=0;powered=false;state.tampa=false;state.fechar=false;state.ligar=false;state.cooler=null;
+ lid.rotation.y=0;lidAnim=null;animating=null;powerBtn.material.emissiveIntensity=.35;rgbLight.intensity=0;
+ Object.values(items).forEach(it=>{it.done=false;it.group.visible=false;it.group.scale.setScalar(1);it.group.rotation.y=0;it.group.position.copy(it.home);});
+ spread.scale.setScalar(.15);drop.visible=true;syringe.visible=true;
+ refresh();say('<b>Desmontado, tampa fechada.</b> Montagem livre: abre a tampa e monta na tua ordem. Eu sugiro o próximo passo, quem manda é você.','info');};
+/* loop */
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
-addEventListener('resize',resize);resize();applyCam();
+addEventListener('resize',resize);resize();applyCam();refresh();
 let visible=true;new IntersectionObserver(en=>visible=en[0].isIntersecting).observe(stage);
 const clock=new THREE.Clock();let hue=0;
-function loop(){requestAnimationFrame(loop);if(!visible)return;const dt=Math.min(clock.getDelta(),.05);const t=clock.elapsedTime;
+function loop(){requestAnimationFrame(loop);if(!visible)return;const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
  if(camAnim){camAnim.k=Math.min(1,camAnim.k+dt*1.6);const k=camAnim.k,e=1-Math.pow(1-k,3);
   theta=camAnim.from.t+(camAnim.to.t-camAnim.from.t)*e;phi=camAnim.from.p+(camAnim.to.p-camAnim.from.p)*e;radius=camAnim.from.r+(camAnim.to.r-camAnim.from.r)*e;applyCam();if(k>=1)camAnim=null;}
- if(animating){animating.t=Math.min(1,animating.t+dt*1.5);const k=animating.t,e=1-Math.pow(1-k,3);
-  animating.grp.position.lerpVectors(animating.start,animating.home,e);animating.grp.position.y+=Math.sin(k*Math.PI)*.55;
-  animating.grp.scale.setScalar(.55+.45*e);animating.grp.rotation.y=.7*(1-e);
-  if(k>=1){animating.grp.position.copy(animating.home);animating.grp.scale.setScalar(1);animating.grp.rotation.y=0;const p=animating.p;animating=null;finishInstall(p);}}
- const spin=powered?14:(parts.fans.done||parts.cooler.done?2.2:0);
+ if(lidAnim){lidAnim.t=Math.min(1,lidAnim.t+dt*1.4);const k=lidAnim.t,e=1-Math.pow(1-k,3);
+  lid.rotation.y=lidAnim.from+(lidAnim.to-lidAnim.from)*e;
+  if(k>=1){const open=lidAnim.open;lidAnim=null;finishLid(open);}}
+ if(animating){const a=animating;a.t=Math.min(1,a.t+dt*(a.kind==='cable'?1.1:1.5));const k=a.t,e=1-Math.pow(1-k,3);
+  if(a.kind==='fly'){a.grp.position.lerpVectors(a.start,a.home,e);a.grp.position.y+=Math.sin(k*Math.PI)*.55;
+   a.grp.scale.setScalar(.55+.45*e);a.grp.rotation.y=.7*(1-e);
+   if(k>=1){a.grp.position.copy(a.home);a.grp.scale.setScalar(1);a.grp.rotation.y=0;animating=null;finishInstall(a.it);}}
+  else if(a.kind==='pasta'){drop.position.y=.16-.14*e;drop.scale.setScalar(1-.55*e);spread.scale.setScalar(.15+1.5*e);
+   syringe.position.y=.55+.35*e;if(k>=1){drop.visible=false;syringe.visible=false;animating=null;finishInstall(a.it);}}
+  else if(a.kind==='cable'){if(a.total)a.ca.tube.geometry.setDrawRange(0,Math.floor(a.total*e));
+   const pos=a.ca.curve.getPoint(Math.min(1,e));a.ca.plug.position.copy(pos);
+   if(k>=1){if(a.total)a.ca.tube.geometry.setDrawRange(0,a.total);animating=null;finishInstall(a.it);}}}
+ const spin=powered?14:((items.fans.done||items.aircooler.done||items.watercooler.done)?2.2:0);
  if(spin&&!reduced)fans.forEach((f,i)=>{f.rotation.z-=dt*spin*(i%2?1:-1);});
  if(powered&&!reduced){hue=(hue+dt*.25)%1;rgbLight.color.setHSL(hue,1,.6);rgbLight.intensity=1.5+Math.sin(t*4)*.5;
   fans.forEach((f,i)=>f.material.emissive.setHSL((hue+i*.12)%1,.9,.32));}
  renderer.render(scene,camera);}
 loop();
-say('<b>Gabinete 3D igual ao teu:</b> aquário branco, vidro lateral e frontal, RGB. Gira com o dedo, troca a vista nos botões e toca nas peças pra montar dentro dele.','info');
+say('<b>Montagem livre no gabinete 3D.</b> Primeiro abre a tampa lateral. Depois monta na tua ordem: eu sugiro o próximo passo e só travo o que é fisicamente impossível, tipo cooler sem CPU ou cabo sem fonte.','info');
 })();
