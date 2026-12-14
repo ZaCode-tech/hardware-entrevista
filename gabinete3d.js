@@ -283,21 +283,22 @@ function startInstall(it){
  animating={kind:'fly',grp,start,home,t:0,it};refresh();}
 function finishInstall(){refresh();pump();}
 /* câmera */
-let theta=.34,phi=1.24,radius=7.25,camTouched=false;const target=new THREE.Vector3(0,2.32,0);let camAnim=null;
+let theta=.34,phi=1.24,radius=8.6,camTouched=false;const target=new THREE.Vector3(0,2.62,0);let camAnim=null;
 function fitRadius(){const a=stage.clientWidth/Math.max(1,stage.clientHeight),tan=Math.tan(21*Math.PI/180);
  /* gabinete ~4,85 de altura e ~4,8 de largura projetada: cabe inteiro com margem, sem sobrar palco */
- return Math.max(6.4,Math.min(11,Math.max(5.55/(2*tan),5.5/(2*tan*a))));}
+ /* margem extra no topo pros rótulos arrasta/0-13: modelo nunca extrapola nem cobre */
+ return Math.max(7.4,Math.min(12,Math.max(6.7/(2*tan),6.3/(2*tan*a))));}
 function applyCam(){camera.position.set(target.x+radius*Math.sin(phi)*Math.sin(theta),target.y+radius*Math.cos(phi),target.z+radius*Math.sin(phi)*Math.cos(theta));camera.lookAt(target);}
 const views={lateral:{t:.34,p:1.24,r:1,nome:'Lateral: placa, GPU, cooler, RAM, NVMe e fonte, como olhar o PC de frente.'},
  traseira:{t:-1.85,p:1.22,r:.96,nome:'Traseira: I/O da placa-mãe, slots PCIe, fonte com chave e tomada. Vídeo vai na GPU, não na placa.'},
  topo:{t:.4,p:.4,r:.98,nome:'Topo: botão power, USB e áudio, grelha de saída de ar quente.'},
  frente:{t:1.62,p:1.2,r:.96,nome:'Frente: os dois fans frontais puxando ar frio pra dentro, presos no trilho da frente.'},
  trasaberta:{t:2.75,p:1.16,r:1.02,nome:'Traseira aberta: cabos escondidos atrás da bandeja e o canal lateral de cabos.'},
- dentro:{t:.22,p:1.24,r:.78,nome:'Dentro da placa-mãe: socket, slots RAM, PCIe x16, M.2 do NVMe e conectores de perto.'}};
+ dentro:{t:.22,p:1.24,r:.88,nome:'Dentro da placa-mãe: socket, slots RAM, PCIe x16, M.2 do NVMe e conectores de perto.'}};
 function goView(name,btn){const v=views[name];if(!v)return;camTouched=true;
  document.querySelectorAll('.g3-views button').forEach(b=>b.classList.toggle('active',b===btn));
  say('<b>'+btn.textContent+'.</b> '+v.nome,'info');
- const r=Math.max(5.4,fitRadius()*v.r);
+ const r=Math.max(6.6,fitRadius()*v.r);
  if(reduced){theta=v.t;phi=v.p;radius=r;applyCam();return;}
  camAnim={from:{t:theta,p:phi,r:radius},to:{t:v.t,p:v.p,r:r},k:0};}
 document.querySelectorAll('.g3-views button').forEach(b=>b.onclick=()=>goView(b.dataset.view,b));
@@ -305,10 +306,10 @@ const el=renderer.domElement;let drag=null;const pointers=new Map();let pinch=0;
 el.addEventListener('pointerdown',e=>{camTouched=true;el.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});drag={x:e.clientX,y:e.clientY};camAnim=null;});
 el.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(pointers.size===2){const a=[...pointers.values()];const d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
-  if(pinch)radius=Math.max(5.2,Math.min(14,radius*pinch/d));pinch=d;applyCam();return;}
+  if(pinch)radius=Math.max(6.6,Math.min(14,radius*pinch/d));pinch=d;applyCam();return;}
  if(!drag)return;theta-=(e.clientX-drag.x)*.008;phi=Math.max(.18,Math.min(1.52,phi-(e.clientY-drag.y)*.006));drag={x:e.clientX,y:e.clientY};applyCam();});
 ['pointerup','pointercancel'].forEach(ev=>el.addEventListener(ev,e=>{pointers.delete(e.pointerId);drag=null;pinch=0;}));
-el.addEventListener('wheel',e=>{e.preventDefault();camTouched=true;radius=Math.max(5.2,Math.min(14,radius+e.deltaY*.01));applyCam();},{passive:false});
+el.addEventListener('wheel',e=>{e.preventDefault();camTouched=true;radius=Math.max(6.6,Math.min(14,radius+e.deltaY*.01));applyCam();},{passive:false});
 /* ligar / desmontar */
 function powerOn(fromQueue){
  if(state.ligar)return;

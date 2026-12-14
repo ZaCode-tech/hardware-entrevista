@@ -378,16 +378,16 @@ $('#matchReset').addEventListener('click',renderMatch);
 renderMatch();
 
 /* ===== Mini-jogo: identificar conectores (foto real) ===== */
-/* Coordenadas % calibradas sobre img/placa-mae-crop.jpg (recorte 740x940 da foto real) */
+/* Coordenadas % calibradas sobre img/placa-mae-zoom.jpg (707x862, recorte justo sem margem preta) */
 const ID_TARGETS=[
-['conector de 24 pinos',94.5,26,'Borda direita da placa: o conector mais largo, alimentação principal.'],
-['EPS 8 pinos da CPU',29,6.5,'Topo da placa, perto do socket: alimenta o processador. Não confundir com PCIe.','label-below'],
-['socket do processador',54,31.5,'Centro-superior: onde a CPU encaixa, alinhada pela marca, sem forçar.'],
-['slots DIMM de RAM',81.8,30,'Quatro slots verticais à direita do socket. Dois pentes: A2 + B2.','label-below'],
-['dissipador do slot M.2 NVMe',30,50,'A placa longa acima do PCIe x16 cobre o SSD NVMe, sem cabo.'],
-['slot PCIe x16',46,57.8,'Slot longo reforçado onde entra a placa de vídeo, com trava na ponta.','label-below'],
-['portas SATA',67.5,95,'Borda inferior: ligam SSD/HD SATA à placa pelo cabo de dados.'],
-['front panel',40,95,'Fileira de pininhos na borda inferior: power, reset e LEDs do gabinete.']
+['conector de 24 pinos',96.1,23.7,'Borda direita da placa: o conector mais largo, alimentação principal.'],
+['EPS 8 pinos da CPU',27.5,2.4,'Topo da placa, perto do socket: alimenta o processador. Não confundir com PCIe.','label-below'],
+['socket do processador',53.7,29.7,'Centro-superior: onde a CPU encaixa, alinhada pela marca, sem forçar.'],
+['slots DIMM de RAM',82.8,28.1,'Quatro slots verticais à direita do socket. Dois pentes: A2 + B2.','label-below'],
+['dissipador do slot M.2 NVMe',28.6,49.9,'A placa longa acima do PCIe x16 cobre o SSD NVMe, sem cabo.'],
+['slot PCIe x16',45.3,58.4,'Slot longo reforçado onde entra a placa de vídeo, com trava na ponta.','label-below'],
+['portas SATA',67.8,98.2,'Borda inferior: ligam SSD/HD SATA à placa pelo cabo de dados.'],
+['front panel',39,98.2,'Fileira de pininhos na borda inferior: power, reset e LEDs do gabinete.']
 ];
 let idStep=0,idErrors=0,idZoomed=false;
 const ID_SCALE=2.1;

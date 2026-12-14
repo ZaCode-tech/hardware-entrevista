@@ -8,8 +8,8 @@
 .g3-stage{position:relative;width:min(100%,820px,76vh);aspect-ratio:6/5;margin:0 auto;border-radius:22px;overflow:hidden;background:radial-gradient(120% 100% at 50% 0%,#16283d,#05090f 70%);border:1px solid var(--border,#22344a);box-shadow:0 24px 60px rgba(0,0,0,.45)}
 .g3-stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;filter:saturate(1.12) contrast(1.05)}
 .g3-stage canvas:active{cursor:grabbing}
-.g3-hint{position:absolute;left:12px;top:12px;background:rgba(5,12,20,.72);backdrop-filter:blur(8px);color:#dbeafe;border:1px solid rgba(125,211,252,.35);padding:8px 12px;border-radius:999px;font:600 12px Inter,sans-serif;pointer-events:none}
-.g3-score{position:absolute;right:12px;top:12px;background:rgba(5,12,20,.78);color:#fde68a;border:1px solid rgba(245,158,11,.45);padding:8px 12px;border-radius:999px;font:700 12px 'JetBrains Mono',monospace;pointer-events:none}
+.g3-hint{z-index:3;position:absolute;left:12px;top:12px;background:rgba(5,12,20,.72);backdrop-filter:blur(8px);color:#dbeafe;border:1px solid rgba(125,211,252,.35);padding:8px 12px;border-radius:999px;font:600 12px Inter,sans-serif;pointer-events:none}
+.g3-score{z-index:3;position:absolute;right:12px;top:12px;background:rgba(5,12,20,.78);color:#fde68a;border:1px solid rgba(245,158,11,.45);padding:8px 12px;border-radius:999px;font:700 12px 'JetBrains Mono',monospace;pointer-events:none}
 .g3-fallback{position:absolute;inset:0;display:none}.g3-fallback img{width:100%;height:100%;object-fit:cover}
 .g3-fallback p{position:absolute;left:12px;right:12px;bottom:12px;background:rgba(0,0,0,.75);color:#fff;padding:10px 14px;border-radius:14px}
 .g3-tray{display:flex;gap:9px;overflow-x:auto;padding:11px 2px 4px;scrollbar-width:none}
