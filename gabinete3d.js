@@ -77,7 +77,7 @@ const glass=new THREE.MeshPhysicalMaterial({color:0xbfe9ff,transparent:true,opac
 function box(w,h,d,mat,x,y,z,parent){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;(parent||scene).add(m);return m;}
 function texBox(w,h,d,img,x,y,z,face,parent){const t=tex(img);const side=new THREE.MeshStandardMaterial({color:0x1a222d,roughness:.5,metalness:.3});
  const front=new THREE.MeshStandardMaterial({map:t,roughness:.42,metalness:.22});
- const mats=[side,side,side,side,front,side];if(face==='top')mats=[side,side,front,side,side,side];if(face==='back')mats=[side,side,side,side,side,front];
+ let mats=[side,side,side,side,front,side];if(face==='top')mats=[side,side,front,side,side,side];if(face==='back')mats=[side,side,side,side,side,front];
  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mats);m.position.set(x||0,y||0,z||0);m.castShadow=true;m.receiveShadow=true;(parent||scene).add(m);return m;}
 /* gabinete: x trás(-)..frente(+), z fundo(-)..vidro lateral(+) */
 const W=4.3,H=4.7,D=2.15,caseG=new THREE.Group();scene.add(caseG);
