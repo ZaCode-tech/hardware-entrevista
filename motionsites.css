@@ -1,0 +1,107 @@
+/* ===== Inspirações MotionSites (ideias próprias, sem copiar código/assets) =====
+   Noah: ficha-recibo + pílula boot · Autoforge: etapas + watts
+   Exploded: peça gigante/nome enorme · Feltling: legenda typewriter + chips
+   Nously: partículas pulsando com a voz do professor */
+
+/* --- Autoforge: barra de etapas --- */
+.ms-steps{display:flex;gap:4px;margin:0 0 8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.ms-steps::-webkit-scrollbar{display:none}
+.ms-step{flex:1 0 auto;display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;border:1px solid var(--line,#2b3a52);background:rgba(127,127,127,.08);font:700 .68rem 'JetBrains Mono',monospace;letter-spacing:.03em;color:var(--muted,#93a5c0);white-space:nowrap;transition:.3s}
+.ms-step i{flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:.62rem;background:rgba(127,127,127,.22);color:inherit;transition:.3s}
+.ms-step.atual{border-color:#f59e0b;color:#fde68a;background:rgba(245,158,11,.14);box-shadow:0 0 0 1px rgba(245,158,11,.4),0 4px 14px rgba(245,158,11,.18)}
+.ms-step.atual i{background:#f59e0b;color:#111;animation:msStepPulse 1.6s infinite}
+.ms-step.feito{border-color:rgba(52,211,153,.55);color:#6ee7b7}
+.ms-step.feito i{background:#065f46;color:#a7f3d0}
+@keyframes msStepPulse{50%{box-shadow:0 0 0 6px rgba(245,158,11,0)}0%,100%{box-shadow:0 0 0 0 rgba(245,158,11,.45)}}
+
+/* --- Autoforge: watts ao vivo --- */
+.ms-watts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 8px;padding:8px 12px;border-radius:14px;border:1px solid var(--line,#2b3a52);background:linear-gradient(120deg,rgba(34,211,238,.08),rgba(245,158,11,.07));font-size:.82rem}
+.ms-watts b{font-family:'Space Grotesk',sans-serif;font-size:1.02rem}
+.ms-watts .ms-wbar{flex:1 1 130px;height:9px;border-radius:99px;background:rgba(127,127,127,.22);overflow:hidden;min-width:110px}
+.ms-watts .ms-wbar span{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#22d3ee,#34d399);transition:width .6s cubic-bezier(.2,.9,.3,1),background .4s}
+.ms-watts.alerta{border-color:rgba(245,158,11,.7);background:rgba(245,158,11,.13)}
+.ms-watts.alerta .ms-wbar span{background:linear-gradient(90deg,#f59e0b,#fb7185)}
+.ms-watts.perigo{border-color:rgba(251,113,133,.85);background:rgba(251,113,133,.14);animation:msShake .45s}
+.ms-watts.perigo .ms-wbar span{background:linear-gradient(90deg,#fb7185,#ef4444)}
+.ms-watts .ms-wmsg{flex:1 1 100%;color:var(--muted,#93a5c0);font-size:.78rem;line-height:1.4}
+.ms-watts.alerta .ms-wmsg,.ms-watts.perigo .ms-wmsg{color:#fde68a;font-weight:700}
+@keyframes msShake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* --- Noah: pílula boot + ficha-recibo --- */
+.ms-boot-pill{position:absolute;right:10px;bottom:10px;z-index:20;display:inline-flex;align-items:center;gap:8px;border:2px solid rgba(245,158,11,.75);background:rgba(8,12,20,.88);backdrop-filter:blur(8px);color:#fde68a;font:800 .8rem 'JetBrains Mono',monospace;padding:9px 14px;border-radius:999px;cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.55);transition:.25s}
+.ms-boot-pill:hover{transform:translateY(-2px)}
+.ms-boot-pill.pronto{background:linear-gradient(120deg,#f59e0b,#fbbf24);color:#111;border-color:#fde68a;animation:msBootGlow 1.8s infinite}
+.ms-boot-pill.ok{background:linear-gradient(120deg,#059669,#34d399);color:#04150e;border-color:#6ee7b7;animation:none}
+@keyframes msBootGlow{50%{box-shadow:0 10px 34px rgba(245,158,11,.65)}}
+.ms-boot-flash{position:absolute;inset:0;z-index:19;pointer-events:none;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,rgba(52,211,153,.34),rgba(4,10,18,.72) 72%);opacity:0;transition:opacity .45s}
+.ms-boot-flash.on{opacity:1}
+.ms-boot-flash .ms-boot-card{text-align:center;color:#d1fae5;font-family:'JetBrains Mono',monospace;padding:1rem 1.4rem;border:1px solid rgba(52,211,153,.6);border-radius:18px;background:rgba(4,18,14,.82);transform:scale(.92);transition:transform .45s cubic-bezier(.2,1.4,.4,1)}
+.ms-boot-flash.on .ms-boot-card{transform:scale(1)}
+.ms-boot-flash .ms-boot-card b{display:block;font-family:'Space Grotesk',sans-serif;font-size:clamp(1.3rem,5vw,2rem);letter-spacing:.04em}
+.ms-boot-flash .ms-boot-card span{font-size:.78rem;color:#6ee7b7}
+.ms-receipt{margin-top:10px;border-radius:4px 4px 14px 14px;background:linear-gradient(180deg,#fdfbf4,#f4efe0);color:#1c2430;padding:14px 16px 12px;font-family:'JetBrains Mono',monospace;font-size:.8rem;box-shadow:0 16px 36px rgba(0,0,0,.4);position:relative;overflow:hidden}
+.ms-receipt::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(180deg,transparent 0 26px,rgba(28,36,48,.045) 26px 27px);pointer-events:none}
+.ms-receipt h4{margin:0 0 2px;font-family:'Space Grotesk',sans-serif;font-size:.95rem;letter-spacing:.06em;text-transform:uppercase;display:flex;justify-content:space-between;gap:10px}
+.ms-receipt .ms-rsub{color:#5b6575;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;margin-bottom:9px}
+.ms-receipt ul{list-style:none;margin:0;padding:0;position:relative}
+.ms-receipt li{display:flex;align-items:baseline;gap:7px;padding:4.5px 0;border-bottom:1px dashed rgba(28,36,48,.18);animation:msReceiptIn .45s both}
+.ms-receipt li .ms-rname{font-weight:700}
+.ms-receipt li .ms-rdots{flex:1;border-bottom:2px dotted rgba(28,36,48,.35);transform:translateY(-3px)}
+.ms-receipt li .ms-rw{font-weight:700;white-space:nowrap}
+.ms-receipt li.pendente{color:#8a93a3}
+.ms-receipt li.pendente .ms-rname{font-weight:400}
+@keyframes msReceiptIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.ms-receipt .ms-rtotal{display:flex;justify-content:space-between;gap:10px;margin-top:10px;padding-top:9px;border-top:2px solid #1c2430;font-weight:800;font-size:.88rem;position:relative}
+.ms-receipt .ms-rfoot{margin-top:7px;color:#5b6575;font-size:.68rem;line-height:1.5;position:relative}
+.ms-receipt .ms-rstamp{position:absolute;right:12px;bottom:34px;transform:rotate(-9deg);border:2.5px solid #059669;color:#059669;font-weight:800;letter-spacing:.12em;padding:3px 10px;border-radius:7px;font-size:.72rem;opacity:0;transition:.4s;pointer-events:none}
+.ms-receipt.boot-ok .ms-rstamp{opacity:.92}
+
+/* --- Exploded: peça gigante, nome enorme atrás, fundo muda por peça --- */
+.ms-exploded{position:relative;overflow:hidden;padding:clamp(2.4rem,6vw,4.2rem) clamp(1rem,5vw,4rem);background:var(--ms-bg,radial-gradient(110% 130% at 50% 0%,#12314a,#070b12 72%));transition:background .8s ease;isolation:isolate}
+.ms-exploded .ms-xname{position:absolute;inset:auto 0 50% 0;transform:translateY(50%);text-align:center;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(3.4rem,15.5vw,12.5rem);line-height:.92;letter-spacing:.01em;text-transform:uppercase;color:transparent;-webkit-text-stroke:2px color-mix(in srgb,var(--ms-cor,#22d3ee) 55%,transparent);opacity:.5;white-space:nowrap;z-index:0;pointer-events:none;user-select:none}
+.ms-xstage{position:relative;z-index:1;max-width:980px;margin:auto;text-align:center}
+.ms-xeyebrow{font:700 .7rem 'JetBrains Mono',monospace;letter-spacing:.22em;color:var(--ms-cor,#22d3ee);text-transform:uppercase;margin:0 0 .4rem}
+.ms-ximgwrap{position:relative;display:grid;place-items:center;min-height:clamp(230px,44vw,420px);perspective:1100px}
+.ms-ximg{max-width:min(78vw,560px);max-height:clamp(230px,44vw,420px);object-fit:contain;filter:drop-shadow(0 34px 44px rgba(0,0,0,.65)) contrast(1.05);animation:msXFloat 6s ease-in-out infinite;transition:opacity .3s,transform .3s;cursor:pointer}
+.ms-ximg.trocando{opacity:0;transform:translateY(16px) rotateY(-14deg) scale(.96)}
+@keyframes msXFloat{50%{transform:translateY(-13px) rotateY(4deg)}}
+.ms-xshadow{width:min(46vw,320px);height:26px;margin:-8px auto 0;border-radius:50%;background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.62),transparent 72%);animation:msXShadow 6s ease-in-out infinite}
+@keyframes msXShadow{50%{transform:scaleX(.86);opacity:.65}}
+.ms-xinfo{max-width:640px;margin:1rem auto 0;color:#e6eef9}
+.ms-xinfo h3{font-family:'Space Grotesk',sans-serif;font-size:clamp(1.35rem,4vw,2rem);margin:0 0 .35rem}
+.ms-xinfo p{margin:0;color:#b9c8dd;line-height:1.6}
+.ms-xnav{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:1.15rem}
+.ms-xbtn{width:46px;height:46px;border-radius:50%;border:1px solid color-mix(in srgb,var(--ms-cor,#22d3ee) 65%,transparent);background:rgba(8,14,24,.66);backdrop-filter:blur(8px);color:#e6eef9;font-size:1.15rem;cursor:pointer;transition:.25s}
+.ms-xbtn:hover{transform:translateY(-2px);border-color:var(--ms-cor,#22d3ee)}
+.ms-xdots{display:flex;gap:7px}
+.ms-xdots button{width:9px;height:9px;border-radius:99px;border:0;padding:0;background:rgba(230,238,249,.32);cursor:pointer;transition:.3s}
+.ms-xdots button.on{width:26px;background:var(--ms-cor,#22d3ee)}
+
+/* --- Feltling: legenda máquina de escrever + chips rápidos --- */
+.prof-caption .ms-type{display:inline}
+.prof-caption .ms-caret{display:inline-block;width:.55em;height:1.02em;margin-left:2px;vertical-align:-.14em;background:var(--amber,#f59e0b);animation:msCaret .85s steps(1) infinite}
+@keyframes msCaret{50%{opacity:0}}
+.ms-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:.8rem}
+.ms-chip{border:1px solid color-mix(in srgb,var(--cyan,#22d3ee) 55%,var(--line,#2b3a52));background:color-mix(in srgb,var(--cyan,#22d3ee) 10%,transparent);color:var(--text,#e6eef9);border-radius:999px;padding:8px 14px;font-size:.84rem;font-weight:700;cursor:pointer;transition:.22s}
+.ms-chip:hover{transform:translateY(-2px);border-color:var(--cyan,#22d3ee);box-shadow:0 8px 20px rgba(34,211,238,.2)}
+.ms-chip:active{transform:scale(.97)}
+
+/* --- Nously: partículas/ondas pulsando com a voz --- */
+.ms-voice-canvas{position:fixed;inset:0;z-index:84;pointer-events:none}
+.ms-voice-ring{position:fixed;z-index:84;pointer-events:none;border:2px solid rgba(34,211,238,.75);border-radius:50%;transform:translate(-50%,-50%);animation:msRing 1.5s ease-out forwards}
+@keyframes msRing{from{width:44px;height:44px;opacity:.95}to{width:210px;height:210px;opacity:0}}
+.prof-float.talking .prof-float-avatar{box-shadow:0 0 0 0 rgba(245,158,11,.55),6px 6px 14px rgba(0,0,0,.35);animation:msAvatarPulse .62s ease-in-out infinite alternate}
+@keyframes msAvatarPulse{from{transform:scale(1)}to{transform:scale(1.09);box-shadow:0 0 0 14px rgba(245,158,11,0),6px 6px 14px rgba(0,0,0,.35)}}
+
+@media(max-width:640px){
+  .ms-step{padding:5px 8px;font-size:.62rem}
+  .ms-boot-pill{right:8px;bottom:8px;padding:8px 11px;font-size:.72rem}
+  .ms-receipt{font-size:.74rem;padding:12px 13px 10px}
+  .ms-exploded .ms-xname{font-size:19vw}
+}
+@media(prefers-reduced-motion:reduce){
+  .ms-step.atual i,.ms-boot-pill.pronto,.ms-ximg,.ms-xshadow,.prof-caption .ms-caret,.prof-float.talking .prof-float-avatar{animation:none}
+  .ms-receipt li{animation:none}
+  .ms-exploded,.ms-ximg,.ms-watts .ms-wbar span{transition:none}
+  .ms-voice-canvas,.ms-voice-ring{display:none}
+}

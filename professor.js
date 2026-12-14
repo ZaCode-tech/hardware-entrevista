@@ -106,30 +106,239 @@ const save=()=>{try{localStorage.setItem('hw-professor',JSON.stringify(progress)
 const els={};
 ['profAvatar','profStatus','profBoardTitle','profBoardList','profBoardImg','profCaption','profLessons','profStart','profContinue','profRepeat','profPause','profMute','profRate','profAnswer','profSend','profMic','profSkip','profModel','profScore','profBar','profCert','profNote','profInterview'].forEach(id=>els[id]=document.getElementById(id));
 if(!els.profCaption)return;
-/* ===== voz ===== */
+/* ===== voz (desbloqueio por gesto, sem cancel imediato, keepalive) ===== */
 const synth=window.speechSynthesis||null;
-function pickVoice(){if(!synth)return null;const vs=synth.getVoices();return vs.find(v=>/pt[-_]BR/i.test(v.lang))||vs.find(v=>/^pt/i.test(v.lang))||null}
-if(synth&&synth.onvoiceschanged!==undefined)synth.onvoiceschanged=pickVoice;
-function speak(text){
-  lastText=text;
-  els.profCaption.innerHTML='<span class="who">PROFESSOR CIRCUITO</span>'+text;
-  els.profCaption.className='prof-caption';
+let voiceBR=null,voiceUnlocked=false,speakSeq=0,keepAlive=null,balloonTimer=null;
+let floatEl=null,floatBalloon=null,floatText=null,floatStatus=null,floatMuteBtn=null,reopenBtn=null;
+let floatClosed=false,floatMin=false,profSectionVisible=false;
+function pickVoice(){
+  if(!synth)return null;
+  const vs=synth.getVoices()||[];
+  voiceBR=vs.find(v=>/pt[-_]BR/i.test(v.lang))||vs.find(v=>/^pt/i.test(v.lang))||null;
+  return voiceBR;
+}
+if(synth){
+  pickVoice();
+  if('onvoiceschanged' in synth)synth.onvoiceschanged=pickVoice;
+  [300,1000,2500].forEach(ms=>setTimeout(pickVoice,ms)); /* vozes carregam async no Chrome/Android */
+}
+/* Desbloqueia o speechSynthesis no primeiro gesto: resume + utterance curta e muda.
+   Sem isso, Chrome/Android ignora speak() chamado fora de um gesto direto. */
+function unlockVoice(){
+  if(voiceUnlocked||!synth)return;
+  voiceUnlocked=true;
+  try{
+    synth.resume();
+    const u=new SpeechSynthesisUtterance('.');
+    u.lang='pt-BR';u.volume=0;u.rate=1;
+    const v=pickVoice();if(v)u.voice=v;
+    synth.speak(u);
+  }catch(e){}
+}
+document.addEventListener('pointerdown',unlockVoice,{once:true,capture:true,passive:true});
+document.addEventListener('keydown',unlockVoice,{once:true,capture:true});
+function stopKeepAlive(){if(keepAlive){clearInterval(keepAlive);keepAlive=null}}
+function startKeepAlive(){
+  stopKeepAlive();
+  /* Chrome pausa falas longas sozinho (~15s); resume periódico mantém falando */
+  keepAlive=setInterval(()=>{if(synth&&synth.speaking&&!paused){try{synth.resume()}catch(e){}}},4000);
+}
+function speak(text,opts){
+  opts=opts||{};
+  const clean=String(text||'').replace(/<[^>]+>/g,'').trim();
+  if(!clean)return;
+  lastText=clean;
+  if(opts.caption!==false){
+    els.profCaption.innerHTML='<span class="who">PROFESSOR CIRCUITO</span>'+clean;
+    els.profCaption.className='prof-caption';
+  }
+  showBalloon(clean,opts.tipo,opts.forceBalloon);
   if(muted||!synth){setTalking(false);return}
-  synth.cancel();
-  const u=new SpeechSynthesisUtterance(text.replace(/<[^>]+>/g,''));
-  u.lang='pt-BR';const v=pickVoice();if(v)u.voice=v;
-  u.rate=parseFloat(els.profRate.value||'1');
-  u.onstart=()=>setTalking(true);u.onend=()=>setTalking(false);u.onerror=()=>setTalking(false);
-  paused=false;els.profPause.textContent='⏸ Pausar';
-  synth.speak(u);
+  unlockVoice();
+  const my=++speakSeq;
+  paused=false;if(els.profPause)els.profPause.textContent='⏸ Pausar';
+  const launch=retry=>{
+    if(my!==speakSeq||muted)return;
+    let started=false;
+    const u=new SpeechSynthesisUtterance(clean);
+    u.lang='pt-BR';
+    const v=pickVoice();if(v)u.voice=v; /* sem voz pt: navegador usa a padrão com lang pt-BR */
+    u.volume=1;
+    u.rate=parseFloat((els.profRate&&els.profRate.value)||'1')||1;
+    u.pitch=1;
+    u.onstart=()=>{started=true;setTalking(true);startKeepAlive()};
+    u.onend=()=>{if(my===speakSeq){stopKeepAlive();setTalking(false);scheduleBalloonHide(7000)}};
+    u.onerror=e=>{
+      if(my!==speakSeq)return;
+      stopKeepAlive();setTalking(false);
+      const err=(e&&e.error)||'';
+      if(err==='interrupted'||err==='canceled')return; /* cancel nosso, não é falha */
+      if(els.profNote)els.profNote.textContent='Não consegui tocar a voz do professor agora. Confira se o volume do aparelho está ligado e se a aba não está silenciada, depois toque em “Testar voz”. Enquanto isso, acompanhe pela legenda.';
+      showBalloon('Não consegui tocar a voz. Confira o volume e toque em “Testar voz” na seção do professor. A legenda continua aqui.','bad',true);
+    };
+    try{synth.resume()}catch(e){}
+    synth.speak(u);
+    /* watchdog: se o Chrome engolir a fala sem disparar onstart, tenta 1 vez */
+    setTimeout(()=>{
+      if(!started&&my===speakSeq&&!retry&&!muted&&synth&&!synth.speaking&&!synth.pending){
+        try{synth.resume()}catch(e){}
+        launch(true);
+      }
+    },1600);
+  };
+  /* NUNCA cancel()+speak() no mesmo tick: o Chrome descarta a nova fala.
+     Só cancela se já houver fala/fila, e aguarda ~70ms antes de falar. */
+  if(synth.speaking||synth.pending){
+    try{synth.cancel()}catch(e){}
+    setTimeout(()=>launch(false),70);
+  }else{
+    launch(false);
+  }
 }
 function setTalking(on){
   els.profAvatar.classList.toggle('talking',!!on);
   els.profStatus.textContent=on?'● FALANDO':'○ PRONTO';
   els.profStatus.classList.toggle('talking',!!on);
+  if(floatEl)floatEl.classList.toggle('talking',!!on);
+  if(floatStatus)floatStatus.textContent=on?'Falando…':(muted?'Mudo — toque no som':'Toque para ouvir');
+  try{window.dispatchEvent(new CustomEvent('professor:falando',{detail:{falando:!!on,texto:lastText}}))}catch(e){}
 }
+/* ===== professor flutuante (todas as seções) ===== */
+function scheduleBalloonHide(ms){
+  if(balloonTimer)clearTimeout(balloonTimer);
+  balloonTimer=setTimeout(()=>{if(floatBalloon)floatBalloon.hidden=true},ms||16000);
+}
+function showBalloon(text,tipo,force){
+  if(!floatEl||!floatBalloon)return;
+  if(floatClosed){if(!force)return;floatClosed=false;floatEl.hidden=false;if(reopenBtn)reopenBtn.hidden=true}
+  if(floatMin){if(!force)return;floatMin=false;floatEl.classList.remove('min')}
+  /* dentro da seção do professor a legenda principal já mostra; balão só se forçado */
+  if(profSectionVisible&&!force)return;
+  floatText.textContent=text;
+  floatBalloon.className='prof-float-balloon'+(tipo?' '+tipo:'');
+  floatBalloon.hidden=false;
+  scheduleBalloonHide(18000);
+}
+function syncMuteUI(){
+  if(els.profMute)els.profMute.textContent=muted?'🔇 Mudo':'🔊 Som';
+  if(floatMuteBtn){floatMuteBtn.textContent=muted?'🔇':'🔊';floatMuteBtn.setAttribute('aria-label',muted?'Ativar som do professor':'Silenciar professor')}
+  if(floatStatus&&!(floatEl&&floatEl.classList.contains('talking')))floatStatus.textContent=muted?'Mudo — toque no som':'Toque para ouvir';
+}
+function setMuted(m){
+  muted=!!m;
+  if(muted&&synth){speakSeq++;stopKeepAlive();try{synth.cancel()}catch(e){}}
+  syncMuteUI();setTalking(false);
+}
+function buildFloat(){
+  floatEl=document.createElement('div');
+  floatEl.className='prof-float';floatEl.id='profFloat';
+  floatEl.innerHTML=
+    '<div class="prof-float-balloon" hidden role="status" aria-live="polite">'+
+      '<button type="button" class="prof-float-x" aria-label="Fechar balão">×</button><p></p></div>'+
+    '<div class="prof-float-bar">'+
+      '<button type="button" class="prof-float-avatar" aria-label="Professor Circuito: tocar para ouvir">'+
+        '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="26" r="13" fill="none" stroke="currentColor" stroke-width="2.6"/>'+
+        '<path d="M11 26a13 13 0 0 1 26 0" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>'+
+        '<rect x="7" y="24" width="7" height="12" rx="3.5" fill="currentColor"/><rect x="34" y="24" width="7" height="12" rx="3.5" fill="currentColor"/>'+
+        '<path d="M38 36q0 6-9 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="27" cy="42" r="2.6" fill="currentColor"/>'+
+        '<circle cx="19" cy="25" r="1.9" fill="currentColor"/><circle cx="29" cy="25" r="1.9" fill="currentColor"/>'+
+        '<path d="M19 31q5 4 10 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>'+
+        '<span class="prof-float-dot" aria-hidden="true"></span></button>'+
+      '<div class="prof-float-meta"><strong>Professor Circuito</strong><span class="prof-float-status">Toque para ouvir</span></div>'+
+      '<button type="button" class="prof-float-btn prof-float-mute" aria-label="Silenciar professor">🔊</button>'+
+      '<button type="button" class="prof-float-btn prof-float-min" aria-label="Minimizar professor">–</button>'+
+      '<button type="button" class="prof-float-btn prof-float-close" aria-label="Fechar professor flutuante">×</button>'+
+    '</div>';
+  document.body.appendChild(floatEl);
+  floatBalloon=floatEl.querySelector('.prof-float-balloon');
+  floatText=floatBalloon.querySelector('p');
+  floatStatus=floatEl.querySelector('.prof-float-status');
+  floatMuteBtn=floatEl.querySelector('.prof-float-mute');
+  reopenBtn=document.createElement('button');
+  reopenBtn.type='button';reopenBtn.className='prof-float-reopen';reopenBtn.hidden=true;
+  reopenBtn.textContent='🎓';reopenBtn.setAttribute('aria-label','Mostrar Professor Circuito');
+  document.body.appendChild(reopenBtn);
+  floatEl.querySelector('.prof-float-x').onclick=()=>{floatBalloon.hidden=true};
+  floatEl.querySelector('.prof-float-min').onclick=()=>{
+    floatMin=true;floatEl.classList.add('min');floatBalloon.hidden=true;
+  };
+  floatEl.querySelector('.prof-float-close').onclick=()=>{
+    floatClosed=true;floatEl.hidden=true;reopenBtn.hidden=false;
+    if(synth){speakSeq++;stopKeepAlive();try{synth.cancel()}catch(e){}setTalking(false)}
+  };
+  reopenBtn.onclick=()=>{
+    floatClosed=false;floatMin=false;floatEl.hidden=false;floatEl.classList.remove('min');reopenBtn.hidden=true;
+    speak('Voltei! Toque em “Professor, me explica” em qualquer seção que eu explico falando.',{caption:false,forceBalloon:true});
+  };
+  floatMuteBtn.onclick=()=>{unlockVoice();setMuted(!muted);if(!muted)speak('Som ligado. Agora você me ouve.',{caption:false,forceBalloon:true})};
+  floatEl.querySelector('.prof-float-avatar').onclick=()=>{
+    unlockVoice();
+    if(floatMin){floatMin=false;floatEl.classList.remove('min');return}
+    if(synth&&synth.speaking){speakSeq++;stopKeepAlive();try{synth.cancel()}catch(e){}setTalking(false);return}
+    speak(lastText||'Oi, eu sou o Professor Circuito. Role a página e toque em “Professor, me explica” na seção que você quiser entender.',{caption:false,forceBalloon:true});
+  };
+  syncMuteUI();
+  const sec=document.getElementById('professor');
+  if(sec&&'IntersectionObserver' in window){
+    new IntersectionObserver(es=>{profSectionVisible=es[0].isIntersecting},{threshold:.12}).observe(sec);
+  }
+}
+/* ===== botão Testar voz + botões "Professor, me explica" por seção ===== */
+const EXPLICA={
+  modulos:'Aqui ficam as lições e exercícios de bancada. Busque por um termo, como socket ou fonte, filtre por categoria e marque o que já estudou. Meu conselho: estude um módulo e logo depois treine a pergunta dele na entrevista oral.',
+  realista:'Este é o simulador fotorrealista. Arraste cada peça real até o conector pulsante na placa e no gabinete, na ordem certa: placa-mãe, processador, cooler, memória, placa de vídeo e cabos. Toque num ponto para ouvir o nome do conector. É o treino mais parecido com a bancada de verdade.',
+  interativo:'Aqui você monta o PC arrastando as peças para o gabinete. A ordem importa: placa-mãe primeiro, processador antes do cooler, cabos por último. Se errar, o simulador explica o porquê, do mesmo jeito que você vai explicar na entrevista.',
+  missoes:'As missões são serviços reais de bancada, passo a passo. Em cada uma, escolha o próximo passo correto sem pular etapa de segurança, como desligar da tomada e usar pulseira antiestática. Placar, tempo e medalha ficam salvos.',
+  quiz:'Quiz rápido de bancada: responda e veja na hora por que a alternativa certa é a certa. Errou, leia a explicação e repita. É assim que o conteúdo fixa para a entrevista.',
+  entrevista:'Modo entrevista: leia a pergunta, responda em voz alta como se estivesse na frente do entrevistador e só depois revele a resposta modelo. Se quiser correção de verdade, use a entrevista oral comigo na seção do professor.',
+  checklists:'Estes checklists são a ordem de diagnóstico que resolve: do mais simples ao mais invasivo, um componente por vez. Marque conforme avança. Na entrevista, descrever esse método vale mais que decorar peça.'
+};
+function buildExplainButtons(){
+  Object.keys(EXPLICA).forEach(id=>{
+    const sec=document.getElementById(id);if(!sec)return;
+    const head=sec.querySelector('.section-head')||sec;
+    if(head.querySelector('.prof-explain'))return;
+    const b=document.createElement('button');
+    b.type='button';b.className='btn prof-explain';
+    b.innerHTML='🎓 Professor, me explica';
+    b.onclick=()=>{unlockVoice();speak(EXPLICA[id],{caption:false,forceBalloon:true})};
+    head.appendChild(b);
+  });
+}
+function buildTestVoice(){
+  const controls=document.querySelector('#professor .prof-controls');
+  if(!controls||document.getElementById('profTestVoice'))return;
+  const b=document.createElement('button');
+  b.type='button';b.className='btn prof-test-voice';b.id='profTestVoice';
+  b.textContent='🔊 Testar voz';
+  b.onclick=()=>{
+    unlockVoice();
+    if(muted)setMuted(false);
+    if(synth&&!pickVoice()&&els.profNote)els.profNote.textContent='Nenhuma voz em português foi encontrada neste aparelho; vou falar com a voz padrão do navegador em pt-BR. Se sair com sotaque estranho, instale uma voz em português nas configurações de acessibilidade.';
+    speak('Oi, eu sou o Professor Circuito. Está me ouvindo?',{forceBalloon:true});
+  };
+  const rate=controls.querySelector('.prof-rate');
+  if(rate)controls.insertBefore(b,rate);else controls.appendChild(b);
+}
+buildFloat();buildExplainButtons();buildTestVoice();
+/* ===== API pública + evento de dica de outros módulos ===== */
+function dica(texto,tipo){
+  if(!texto)return;
+  speak(String(texto),{caption:false,tipo:tipo||'info',forceBalloon:true});
+}
+window.ProfessorCircuito={
+  falar:texto=>{if(texto)speak(String(texto),{caption:false,forceBalloon:true})},
+  dica:dica,
+  responder:texto=>{if(texto)speak(String(texto),{forceBalloon:true})},
+  estado:()=>({aula:lesson?lesson.t:null,aulaId:lesson?lesson.id:null,fase:phase,modo:mode,ultima:lastText,muted}),
+  repetirDevagar:()=>{if(!lastText)return;const r=els.profRate;const old=r?r.value:'1';if(r)r.value='0.7';speak(lastText,{forceBalloon:true});setTimeout(()=>{if(r)r.value=old},400)} /* rate lido no speak */
+};
+window.addEventListener('professor:dica',e=>{
+  const d=(e&&e.detail)||{};
+  if(d.texto)dica(d.texto,d.tipo);
+});
 function feedback(text,kind){
-  speak(text);
+  speak(text,{tipo:kind});
   els.profCaption.classList.add(kind);
 }
 /* ===== quadro / aulas ===== */
@@ -260,12 +469,7 @@ els.profPause.onclick=()=>{
   if(paused){synth.resume();paused=false;els.profPause.textContent='⏸ Pausar';setTalking(true)}
   else{synth.pause();paused=true;els.profPause.textContent='▶ Continuar voz';setTalking(false)}
 };
-els.profMute.onclick=()=>{
-  muted=!muted;
-  if(muted&&synth)synth.cancel();
-  els.profMute.textContent=muted?'🔇 Mudo':'🔊 Som';
-  setTalking(false);
-};
+els.profMute.onclick=()=>{unlockVoice();setMuted(!muted)};
 els.profSkip.onclick=()=>{
   if(phase!=='perguntas'&&phase!=='espera'){speak('Nada para pular agora. Toque em Continuar.');return}
   if(phase==='perguntas'){answered++;step++;updateScore()}

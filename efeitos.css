@@ -1,0 +1,153 @@
+/* ===== EFEITOS — Hardware na Prática =====
+   Parallax, reveal, marquee, strip horizontal, flip, tilt, ripple, magnético,
+   ken burns, text masking, glass, grain, aurora, spotlight, cursor, preloader,
+   cortina, partículas, distorção líquida, peça 3D girável, scrub, snap leve.
+   Guardas: prefers-reduced-motion e pointer:coarse desligam o pesado. */
+:root{--fx-scroll:0;--fx-mx:50vw;--fx-my:50vh}
+html{scroll-padding-top:84px}
+@media(min-width:900px) and (prefers-reduced-motion:no-preference){
+  html{scroll-snap-type:y proximity}
+  .section,.hero,.cta{scroll-snap-align:start}
+}
+/* ---------- preloader curto (some sozinho via CSS, mesmo se o JS falhar) ---------- */
+.fx-preloader{position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:var(--bg);animation:fxPreOut .35s ease .62s forwards}
+.fx-preloader.done{opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+.fx-pre-inner{text-align:center;font-family:"JetBrains Mono",monospace;color:var(--cyan);letter-spacing:.22em;font-size:.72rem}
+.fx-pre-chip{width:64px;height:64px;margin:0 auto .9rem;border:2px solid var(--cyan);border-radius:14px;display:grid;place-items:center;font-size:1.5rem;color:var(--amber);animation:fxPrePulse .8s ease-in-out infinite alternate;box-shadow:0 0 34px color-mix(in srgb,var(--cyan) 40%,transparent)}
+.fx-pre-bar{width:150px;height:4px;margin:.8rem auto 0;border-radius:99px;background:var(--bg2);overflow:hidden}
+.fx-pre-bar i{display:block;height:100%;width:40%;border-radius:99px;background:linear-gradient(90deg,var(--cyan),var(--amber));animation:fxPreBar .65s ease-in-out infinite alternate}
+@keyframes fxPrePulse{from{transform:scale(.94) rotate(-3deg)}to{transform:scale(1.05) rotate(3deg)}}
+@keyframes fxPreBar{from{transform:translateX(-60%)}to{transform:translateX(230%)}}
+@keyframes fxPreOut{to{opacity:0;visibility:hidden}}
+/* ---------- grain overlay ---------- */
+body::after{content:"";position:fixed;inset:-40px;z-index:90;pointer-events:none;opacity:.05;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:fxGrain 1.1s steps(4) infinite}
+@keyframes fxGrain{0%{transform:translate(0,0)}25%{transform:translate(-14px,9px)}50%{transform:translate(11px,-13px)}75%{transform:translate(-8px,-6px)}100%{transform:translate(0,0)}}
+/* ---------- aurora / mesh no hero + parallax + ken burns + líquido ---------- */
+.hero{overflow:clip;isolation:isolate}
+.hero::before,.hero::after{content:"";position:absolute;z-index:0;border-radius:50%;filter:blur(70px);pointer-events:none;opacity:.55}
+.hero::before{width:56vw;height:56vw;max-width:640px;max-height:640px;right:-14vw;top:-22vw;background:radial-gradient(circle,color-mix(in srgb,var(--cyan) 55%,transparent),transparent 65%);animation:fxAurora 13s ease-in-out infinite alternate}
+.hero::after{width:44vw;height:44vw;max-width:520px;max-height:520px;left:-12vw;bottom:-20vw;background:radial-gradient(circle,color-mix(in srgb,var(--amber) 45%,transparent),transparent 65%);animation:fxAurora 17s ease-in-out infinite alternate-reverse}
+@keyframes fxAurora{from{transform:translate(0,0) scale(1)}to{transform:translate(-6vw,4vw) scale(1.18)}}
+.hero-bg{z-index:0}
+.hero-bg img{transform:scale(1.14);will-change:transform;animation:fxKenBurns 22s ease-in-out infinite alternate}
+@keyframes fxKenBurns{from{object-position:38% 42%}to{object-position:64% 58%}}
+.hero-inner,.hero-card{z-index:2}
+.fx-particles{position:absolute;inset:0;z-index:1;pointer-events:none}
+.hero .chip{transform:rotate(calc(var(--fx-scroll)*42deg));transition:transform .1s linear}
+/* ---------- text masking (placa-mãe real dentro do título) ---------- */
+.hero h1,.cta h2{background-image:linear-gradient(100deg,var(--text) 8%,var(--cyan) 42%,var(--amber) 78%,var(--text) 105%),url("img/placa-mae-real.jpg");background-size:220% 100%,cover;background-position:calc(var(--fx-scroll)*100%) 0,50% 38%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.hero h1 em{background:none;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.cta h2{background-position:50% 0,50% 45%}
+/* typewriter caret no eyebrow */
+.fx-type-caret::after{content:"▌";color:var(--amber);animation:fxBlink .7s steps(1) infinite;margin-left:.15em}
+@keyframes fxBlink{50%{opacity:0}}
+/* split reveal h2 */
+.fx-word{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.08em;margin-bottom:-.08em}
+.fx-word>span{display:inline-block;transform:translateY(112%) rotate(3deg);transition:transform .75s cubic-bezier(.2,.9,.25,1)}
+.fx-split-in .fx-word>span{transform:none}
+/* ---------- scroll reveal (reforça o .reveal existente + cards dinâmicos) ---------- */
+.reveal{transition:opacity .8s cubic-bezier(.2,.8,.3,1),transform .8s cubic-bezier(.2,.8,.3,1)}
+.fx-reveal{opacity:0;transform:translateY(30px) scale(.985)}
+.fx-reveal.fx-in{opacity:1;transform:none;transition:opacity .7s cubic-bezier(.2,.8,.3,1),transform .7s cubic-bezier(.2,.8,.3,1)}
+/* ---------- glassmorphism ---------- */
+.topbar{background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5)}
+.panel,.stats div,.prof-stage,.mission-stage{background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(12px) saturate(1.3);-webkit-backdrop-filter:blur(12px) saturate(1.3)}
+/* sticky util + toolbar dos módulos grudada sob o header */
+.fx-sticky{position:sticky;top:84px;z-index:20}
+#modulos .toolbar{position:sticky;top:72px;z-index:25;padding:.7rem;border-radius:20px;background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border:1px solid var(--line)}
+/* ---------- marquee de termos ---------- */
+.fx-marquee{overflow:hidden;border-block:1px solid var(--line);background:color-mix(in srgb,var(--bg2) 88%,transparent);padding:.75rem 0;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.fx-marquee-track{display:flex;gap:2.6rem;width:max-content;white-space:nowrap;font-family:"JetBrains Mono",monospace;font-size:.82rem;letter-spacing:.16em;color:var(--muted);animation:fxMarquee 30s linear infinite}
+.fx-marquee:hover .fx-marquee-track{animation-play-state:paused}
+.fx-marquee-track b{color:var(--cyan);font-weight:700}
+.fx-marquee-track i{color:var(--amber);font-style:normal}
+@keyframes fxMarquee{to{transform:translateX(-50%)}}
+/* ---------- showcase: strip horizontal de peças + GPU 3D girável ---------- */
+.fx-showcase{padding:clamp(2.2rem,5vw,3.6rem) clamp(1rem,5vw,4rem);display:grid;grid-template-columns:minmax(0,1.65fr) minmax(260px,.85fr);gap:1.4rem;align-items:stretch;background:var(--bg)}
+.fx-show-head{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;margin-bottom:.9rem}
+.fx-show-head h2{font-size:clamp(1.35rem,3vw,1.9rem)}
+.fx-show-head span{font-family:"JetBrains Mono",monospace;font-size:.72rem;letter-spacing:.14em;color:var(--muted);white-space:nowrap}
+.fx-strip{display:flex;gap:1rem;overflow-x:auto;scroll-snap-type:x mandatory;padding:.4rem .2rem 1rem;scrollbar-width:thin;scrollbar-color:var(--cyan) transparent;cursor:grab;-webkit-overflow-scrolling:touch}
+.fx-strip.dragging{cursor:grabbing;scroll-snap-type:none}
+.fx-strip::-webkit-scrollbar{height:6px}.fx-strip::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--cyan) 55%,transparent);border-radius:99px}
+.fx-part{flex:0 0 min(230px,72vw);scroll-snap-align:start;perspective:900px}
+.fx-part .fx-flip-inner{min-height:270px}
+.fx-part-img{width:100%;height:158px;object-fit:contain;border-radius:14px;background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--cyan) 16%,transparent),var(--bg2) 72%);animation:fxKenBurnsCard 16s ease-in-out infinite alternate}
+@keyframes fxKenBurnsCard{from{transform:scale(1)}to{transform:scale(1.07)}}
+.fx-part h3{font-size:1rem;margin:.7rem 0 .25rem}
+.fx-part p{font-size:.85rem;margin:0}
+.fx-part .fx-flip-back p{color:var(--muted)}
+.fx-gpu-card{border:1px solid var(--line);border-radius:24px;padding:1.2rem;background:linear-gradient(165deg,var(--card2),var(--card));box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden;position:relative}
+.fx-gpu-stage{flex:1;display:grid;place-items:center;perspective:950px;touch-action:pan-y;cursor:grab;min-height:220px;user-select:none;-webkit-user-select:none}
+.fx-gpu-stage:active{cursor:grabbing}
+.fx-gpu-rot{position:relative;transform-style:preserve-3d;will-change:transform}
+.fx-gpu-rot img{width:min(340px,78vw);max-height:250px;object-fit:contain;filter:drop-shadow(0 26px 30px rgba(0,0,0,.5));pointer-events:none}
+.fx-gpu-shine{position:absolute;inset:0;border-radius:18px;background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.28) 50%,transparent 68%);background-size:260% 100%;background-position:var(--fx-shine,80%) 0;pointer-events:none;mix-blend-mode:screen}
+.fx-gpu-hint{font-family:"JetBrains Mono",monospace;font-size:.72rem;letter-spacing:.14em;color:var(--amber);text-align:center;margin-top:.6rem}
+/* ---------- flip cards (módulo/missão/peças) ---------- */
+.fx-flip{perspective:1100px}
+.fx-flip-inner{position:relative;height:100%;transform-style:preserve-3d;transition:transform .72s cubic-bezier(.25,.9,.3,1)}
+.fx-flip.flipped .fx-flip-inner{transform:rotateY(180deg)}
+@media(hover:hover) and (pointer:fine){.fx-flip:hover .fx-flip-inner{transform:rotateY(180deg)}}
+.fx-flip-front,.fx-flip-back{backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:inherit}
+.fx-flip-front{height:100%;display:flex;flex-direction:column}
+.fx-flip-back{position:absolute;inset:0;transform:rotateY(180deg);overflow:auto;padding:1.25rem;background:linear-gradient(160deg,color-mix(in srgb,var(--cyan) 14%,var(--card2)),var(--card));border:1px solid color-mix(in srgb,var(--cyan) 45%,var(--line));display:flex;flex-direction:column;gap:.55rem}
+.fx-flip-back h3{color:var(--cyan)}
+.fx-flip-back p{font-size:.92rem;margin:0;flex:1}
+.fx-flip-back .btn{align-self:flex-start;padding:.6rem 1rem;font-size:.88rem}
+.fx-flip-hint{font-family:"JetBrains Mono",monospace;font-size:.66rem;letter-spacing:.13em;color:var(--muted)}
+.card.fx-flip,.mission.fx-flip{padding:0}
+.card.fx-flip .fx-flip-front{padding:1.35rem}
+.mission.fx-flip .fx-flip-front{padding:1.1rem;gap:.55rem}
+.fx-part .fx-flip-front{padding:1rem;border:1px solid var(--line);border-radius:20px;background:linear-gradient(165deg,var(--card2),var(--card));overflow:hidden}
+.fx-part .fx-flip-back{border-radius:20px}
+/* ken burns/zoom nas imagens dos cards */
+.card{overflow:hidden}
+.card-img{transition:transform 1.4s cubic-bezier(.2,.8,.3,1)}
+.card:hover .card-img{transform:scale(1.09)}
+.prof-board .board-img{animation:fxKenBurnsCard 18s ease-in-out infinite alternate}
+/* ---------- tilt 3D (transform via JS) ---------- */
+.fx-tilt{transform-style:preserve-3d;will-change:transform}
+.fx-tilt .card-img,.fx-tilt .tag{transform:translateZ(24px)}
+/* ---------- ripple + magnético ---------- */
+.btn,.chip-btn,.prof-lessons button,.opt{position:relative;overflow:hidden}
+.fx-ripple{position:absolute;border-radius:50%;pointer-events:none;background:radial-gradient(circle,color-mix(in srgb,var(--cyan) 55%,transparent) 0%,transparent 68%);transform:translate(-50%,-50%) scale(0);animation:fxRipple .62s ease-out forwards}
+@keyframes fxRipple{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+.fx-magnetic{transition:transform .18s ease-out}
+/* ---------- spotlight + cursor follower ---------- */
+.fx-spotlight{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(340px circle at var(--fx-mx) var(--fx-my),color-mix(in srgb,var(--cyan) 13%,transparent),transparent 68%)}
+.fx-spotlight.on{opacity:1}
+.fx-cursor{position:fixed;left:0;top:0;z-index:220;pointer-events:none;width:34px;height:34px;border-radius:50%;border:1.6px solid var(--cyan);display:grid;place-items:center;font-family:"JetBrains Mono",monospace;font-size:.58rem;letter-spacing:.08em;color:#04121c;mix-blend-mode:difference;transform:translate(-50%,-50%);transition:width .28s,height .28s,background .28s,border-radius .28s}
+.fx-cursor span{opacity:0;transition:opacity .2s}
+.fx-cursor.big{width:72px;height:72px;background:var(--cyan);border-radius:46% 54% 58% 42%/52% 44% 56% 48%;animation:fxMorph 3.2s ease-in-out infinite alternate}
+.fx-cursor.big span{opacity:1}
+@keyframes fxMorph{from{border-radius:46% 54% 58% 42%/52% 44% 56% 48%}to{border-radius:58% 42% 44% 56%/44% 58% 42% 56%}}
+@media(pointer:coarse){.fx-cursor{display:none}}
+/* ---------- cortina de transição entre seções ---------- */
+.fx-curtain{position:fixed;inset:0;z-index:240;pointer-events:none;display:flex}
+.fx-curtain i{flex:1;background:linear-gradient(180deg,var(--bg2),color-mix(in srgb,var(--cyan) 26%,var(--bg2)));transform:scaleY(0);transform-origin:top}
+.fx-curtain.in i{animation:fxCurtainIn .24s cubic-bezier(.7,0,.3,1) forwards}
+.fx-curtain.out i{transform-origin:bottom;animation:fxCurtainOut .3s cubic-bezier(.7,0,.3,1) forwards}
+.fx-curtain i:nth-child(2){animation-delay:.035s}.fx-curtain i:nth-child(3){animation-delay:.07s}
+.fx-curtain i:nth-child(4){animation-delay:.105s}.fx-curtain i:nth-child(5){animation-delay:.14s}
+@keyframes fxCurtainIn{to{transform:scaleY(1)}}
+@keyframes fxCurtainOut{from{transform:scaleY(1)}to{transform:scaleY(0)}}
+/* ---------- responsivo / guardas ---------- */
+@media(max-width:900px){.fx-showcase{grid-template-columns:1fr}.fx-gpu-stage{min-height:190px}}
+@media(pointer:coarse){
+  .hero::before,.hero::after{filter:blur(46px);opacity:.4}
+  body::after{animation:none}
+  .fx-flip-inner{transition-duration:.55s}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-snap-type:none}
+  .fx-preloader{display:none}
+  body::after,.hero::before,.hero::after,.hero-bg img,.fx-part-img,.prof-board .board-img,.fx-marquee-track,.fx-cursor.big{animation:none!important}
+  .fx-reveal{opacity:1;transform:none}
+  .fx-word>span{transform:none;transition:none}
+  .fx-flip-inner{transition:none}
+  .fx-cursor,.fx-spotlight,.fx-particles{display:none}
+  .hero .chip{transform:none}
+}
