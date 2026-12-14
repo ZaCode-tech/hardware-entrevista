@@ -110,7 +110,19 @@ if(!els.profCaption)return;
 const synth=window.speechSynthesis||null;
 let voiceBR=null,voiceUnlocked=false,speakSeq=0,keepAlive=null,balloonTimer=null;
 let floatEl=null,floatBalloon=null,floatText=null,floatStatus=null,floatMuteBtn=null,reopenBtn=null;
-let floatClosed=false,floatMin=false,profSectionVisible=false;
+let floatMin=false,profSectionVisible=false;
+/* Fechar o balão (ou o flutuante) persiste na sessão da aba: nenhuma fala/dica
+   nova reabre — só clique explícito no avatar (ou no botão 🎓 de reabrir).
+   Legenda e voz continuam normalmente, sem balão. */
+const BALLOON_KEY='hw-prof-balao-fechado',FLOAT_KEY='hw-prof-float-fechado';
+const sessionGet=k=>{try{return sessionStorage.getItem(k)==='1'}catch(e){return false}};
+const sessionSet=(k,v)=>{try{v?sessionStorage.setItem(k,'1'):sessionStorage.removeItem(k)}catch(e){}};
+let balloonDismissed=sessionGet(BALLOON_KEY),floatClosed=sessionGet(FLOAT_KEY);
+function setBalloonDismissed(v){
+  balloonDismissed=!!v;sessionSet(BALLOON_KEY,balloonDismissed);
+  if(balloonDismissed){if(balloonTimer)clearTimeout(balloonTimer);if(floatBalloon)floatBalloon.hidden=true}
+}
+function setFloatClosed(v){floatClosed=!!v;sessionSet(FLOAT_KEY,floatClosed)}
 function pickVoice(){
   if(!synth)return null;
   const vs=synth.getVoices()||[];
@@ -210,8 +222,10 @@ function scheduleBalloonHide(ms){
 }
 function showBalloon(text,tipo,force){
   if(!floatEl||!floatBalloon)return;
-  if(floatClosed){if(!force)return;floatClosed=false;floatEl.hidden=false;if(reopenBtn)reopenBtn.hidden=true}
-  if(floatMin){if(!force)return;floatMin=false;floatEl.classList.remove('min')}
+  /* forceBalloon NÃO ressuscita balão fechado/minimizado/flutuante fechado:
+     force só fura a regra da seção do professor (abaixo). Quem reabre é o
+     clique explícito no avatar, que limpa balloonDismissed/floatMin antes. */
+  if(balloonDismissed||floatClosed||floatMin)return;
   /* dentro da seção do professor a legenda principal já mostra; balão só se forçado */
   if(profSectionVisible&&!force)return;
   floatText.textContent=text;
@@ -258,23 +272,37 @@ function buildFloat(){
   reopenBtn.type='button';reopenBtn.className='prof-float-reopen';reopenBtn.hidden=true;
   reopenBtn.textContent='🎓';reopenBtn.setAttribute('aria-label','Mostrar Professor Circuito');
   document.body.appendChild(reopenBtn);
-  floatEl.querySelector('.prof-float-x').onclick=()=>{floatBalloon.hidden=true};
+  /* estado fechado de uma visita anterior nesta mesma sessão da aba */
+  if(balloonDismissed)floatBalloon.hidden=true;
+  if(floatClosed){floatEl.hidden=true;reopenBtn.hidden=false;floatBalloon.hidden=true}
+  /* × do balão: fecha e persiste; voz/legenda seguem, balão só volta pelo avatar */
+  floatEl.querySelector('.prof-float-x').onclick=()=>setBalloonDismissed(true);
   floatEl.querySelector('.prof-float-min').onclick=()=>{
-    floatMin=true;floatEl.classList.add('min');floatBalloon.hidden=true;
+    floatMin=true;floatEl.classList.add('min');setBalloonDismissed(true);
   };
+  /* × do flutuante: idem, sem cancelar a voz em curso nem as próximas falas */
   floatEl.querySelector('.prof-float-close').onclick=()=>{
-    floatClosed=true;floatEl.hidden=true;reopenBtn.hidden=false;
-    if(synth){speakSeq++;stopKeepAlive();try{synth.cancel()}catch(e){}setTalking(false)}
+    setFloatClosed(true);setBalloonDismissed(true);
+    floatEl.hidden=true;reopenBtn.hidden=false;
   };
   reopenBtn.onclick=()=>{
-    floatClosed=false;floatMin=false;floatEl.hidden=false;floatEl.classList.remove('min');reopenBtn.hidden=true;
+    setFloatClosed(false);setBalloonDismissed(false);floatMin=false;
+    floatEl.hidden=false;floatEl.classList.remove('min');reopenBtn.hidden=true;
     speak('Voltei! Toque em “Professor, me explica” em qualquer seção que eu explico falando.',{caption:false,forceBalloon:true});
   };
   floatMuteBtn.onclick=()=>{unlockVoice();setMuted(!muted);if(!muted)speak('Som ligado. Agora você me ouve.',{caption:false,forceBalloon:true})};
   floatEl.querySelector('.prof-float-avatar').onclick=()=>{
     unlockVoice();
-    if(floatMin){floatMin=false;floatEl.classList.remove('min');return}
-    if(synth&&synth.speaking){speakSeq++;stopKeepAlive();try{synth.cancel()}catch(e){}setTalking(false);return}
+    /* clique explícito no avatar é o ÚNICO caminho que reabre o balão fechado */
+    if(balloonDismissed||floatMin||floatClosed){
+      setBalloonDismissed(false);setFloatClosed(false);floatMin=false;
+      floatEl.hidden=false;floatEl.classList.remove('min');if(reopenBtn)reopenBtn.hidden=true;
+      /* reabre mostrando a última fala, sem interromper nem repetir a voz
+         (clicar de novo, já aberto, repete — comportamento de sempre) */
+      if(lastText){showBalloon(lastText,'info',true);return}
+    }else if(synth&&synth.speaking){
+      speakSeq++;stopKeepAlive();try{synth.cancel()}catch(e){}setTalking(false);return;
+    }
     speak(lastText||'Oi, eu sou o Professor Circuito. Role a página e toque em “Professor, me explica” na seção que você quiser entender.',{caption:false,forceBalloon:true});
   };
   syncMuteUI();
@@ -330,7 +358,7 @@ window.ProfessorCircuito={
   falar:texto=>{if(texto)speak(String(texto),{caption:false,forceBalloon:true})},
   dica:dica,
   responder:texto=>{if(texto)speak(String(texto),{forceBalloon:true})},
-  estado:()=>({aula:lesson?lesson.t:null,aulaId:lesson?lesson.id:null,fase:phase,modo:mode,ultima:lastText,muted}),
+  estado:()=>({aula:lesson?lesson.t:null,aulaId:lesson?lesson.id:null,fase:phase,modo:mode,ultima:lastText,muted,balaoFechado:balloonDismissed,floatFechado:floatClosed,minimizado:floatMin}),
   repetirDevagar:()=>{if(!lastText)return;const r=els.profRate;const old=r?r.value:'1';if(r)r.value='0.7';speak(lastText,{forceBalloon:true});setTimeout(()=>{if(r)r.value=old},400)} /* rate lido no speak */
 };
 window.addEventListener('professor:dica',e=>{

@@ -381,25 +381,31 @@ renderMatch();
 /* Coordenadas % calibradas sobre img/placa-mae-crop.jpg (recorte 740x940 da foto real) */
 const ID_TARGETS=[
 ['conector de 24 pinos',94.5,26,'Borda direita da placa: o conector mais largo, alimentação principal.'],
-['EPS 8 pinos da CPU',29,6.5,'Topo da placa, perto do socket: alimenta o processador. Não confundir com PCIe.'],
+['EPS 8 pinos da CPU',29,6.5,'Topo da placa, perto do socket: alimenta o processador. Não confundir com PCIe.','label-below'],
 ['socket do processador',54,31.5,'Centro-superior: onde a CPU encaixa, alinhada pela marca, sem forçar.'],
-['slots DIMM de RAM',81.8,30,'Quatro slots verticais à direita do socket. Dois pentes: A2 + B2.'],
-['dissipador do slot M.2 NVMe',40,50.5,'A placa longa acima do PCIe x16 cobre o SSD NVMe, sem cabo.'],
-['slot PCIe x16',40,55.5,'Slot longo reforçado onde entra a placa de vídeo, com trava na ponta.'],
-['portas SATA',70,95,'Borda inferior: ligam SSD/HD SATA à placa pelo cabo de dados.'],
-['front panel',53,95.5,'Fileira de pininhos na borda inferior: power, reset e LEDs do gabinete.']
+['slots DIMM de RAM',81.8,30,'Quatro slots verticais à direita do socket. Dois pentes: A2 + B2.','label-below'],
+['dissipador do slot M.2 NVMe',30,50,'A placa longa acima do PCIe x16 cobre o SSD NVMe, sem cabo.'],
+['slot PCIe x16',46,57.8,'Slot longo reforçado onde entra a placa de vídeo, com trava na ponta.','label-below'],
+['portas SATA',67.5,95,'Borda inferior: ligam SSD/HD SATA à placa pelo cabo de dados.'],
+['front panel',40,95,'Fileira de pininhos na borda inferior: power, reset e LEDs do gabinete.']
 ];
 let idStep=0,idErrors=0,idZoomed=false;
+const ID_SCALE=2.1;
 function setIdZoom(on,x,y){
-  idZoomed=on;const z=$('#identifyZoom');
-  z.style.transformOrigin=(x??50)+'% '+(y??50)+'%';
+  idZoomed=on;const z=$('#identifyZoom'),btn=$('#idZoomBtn');
+  /* centra o ponto na caixa: translate em % da própria caixa + scale com origem 0 0.
+     transform-origin sozinho só fixa o ponto no lugar, não enquadra. */
+  z.style.transform=on?`translate(${50-ID_SCALE*(x??50)}%,${50-ID_SCALE*(y??50)}%) scale(${ID_SCALE})`:'';
   z.classList.toggle('zoomed',on);
-  $('#idZoomBtn').textContent=on?'🔍 Voltar':'🔍 Zoom';
+  btn.textContent=on?'🔍 Voltar':'🔍 Zoom';
+  btn.setAttribute('aria-pressed',on?'true':'false');
+  btn.setAttribute('aria-label',on?'Voltar: desfazer o zoom da placa':'Ampliar foto da placa no ponto pedido');
 }
 function renderIdentify(){
   idStep=0;idErrors=0;setIdZoom(false);
+  $('#idFeed').hidden=true;
   $('#idDots').innerHTML=shuffle(ID_TARGETS.map((t,i)=>i)).map((ti,n)=>{
-    const t=ID_TARGETS[ti],edge=t[1]>82?' label-left':(t[1]<18?' label-right':'');
+    const t=ID_TARGETS[ti],edge=(t[1]>82?' label-left':(t[1]<18?' label-right':''))+(t[4]?' '+t[4]:'');
     return `<button type="button" class="hot-dot${edge}" data-i="${ti}" style="left:${t[1]}%;top:${t[2]}%" aria-label="Ponto ${n+1}"><span class="hot-num">${n+1}</span><span class="hot-label">${t[0]}</span></button>`;
   }).join('');
   document.querySelectorAll('.hot-dot').forEach(d=>d.addEventListener('click',e=>{e.stopPropagation();pickId(d)}));
@@ -410,7 +416,9 @@ function updateIdPrompt(){
   $('#idPrompt').textContent=idStep<8?`Clique em: ${ID_TARGETS[idStep][0]}`:'Placa dominada! 🎉';
 }
 function pickId(dot){
-  if(idStep>=8||dot.classList.contains('found'))return;
+  /* tocar no ponto já achado (centrado no zoom) volta — igual ao botão Voltar */
+  if(dot.classList.contains('found')){if(idZoomed)setIdZoom(false);return}
+  if(idStep>=8)return;
   const feed=$('#idFeed');feed.hidden=false;
   const t=ID_TARGETS[+dot.dataset.i];
   if(+dot.dataset.i===idStep){
@@ -419,13 +427,17 @@ function pickId(dot){
     feed.innerHTML=`<b>✓ ${t[0]}.</b> ${t[3]}${idStep===8?` <b>Identificou os 8 conectores</b> com ${idErrors} erro(s). Isso é leitura de placa-mãe de técnico.`:' Toque em 🔍 Voltar e ache o próximo.'}`;
     dica(feed.innerHTML,'acerto');
   }else{
-    idErrors++;setIdZoom(false);dot.classList.add('shaking');setTimeout(()=>dot.classList.remove('shaking'),500);
+    idErrors++;dot.classList.add('shaking');setTimeout(()=>dot.classList.remove('shaking'),500);
     feed.innerHTML=`<b>✗ Não é esse.</b> Procure: ${ID_TARGETS[idStep][0]}.`;
     dica(feed.innerHTML,'erro');
   }
   updateIdPrompt();
 }
-$('#idZoomBtn').addEventListener('click',e=>{e.stopPropagation();setIdZoom(!idZoomed,50,50)});
+$('#idZoomBtn').addEventListener('click',e=>{e.stopPropagation();
+  if(idZoomed){setIdZoom(false);return}
+  /* Zoom enquadra o ponto PEDIDO agora, não o centro da placa */
+  const t=ID_TARGETS[Math.min(idStep,ID_TARGETS.length-1)];
+  setIdZoom(true,t[1],t[2])});
 $('#identifyBox').addEventListener('click',e=>{
   if(idZoomed){setIdZoom(false);return}
   const r=$('#identifyBox').getBoundingClientRect();

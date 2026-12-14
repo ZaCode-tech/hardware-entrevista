@@ -3,14 +3,14 @@
 html,body{overflow-x:clip}
 html.real-dragging,html.real-dragging body{overflow:hidden;overscroll-behavior:none}
 .real-wrap{position:sticky;top:60px;z-index:6;max-width:980px;margin:auto;background:var(--bg2,#0b1220);border-radius:20px;padding:10px 10px 8px;box-shadow:0 18px 44px rgba(0,0,0,.35)}
-.real-top{display:flex;flex-wrap:nowrap;gap:8px;align-items:center;overflow-x:auto;scrollbar-width:none;margin-bottom:8px;padding-bottom:2px}
+.real-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px;padding-bottom:2px}
 .real-top::-webkit-scrollbar{display:none}
 .real-top>*{flex:0 0 auto}
 .real-seg{display:flex;background:rgba(127,127,127,.15);border-radius:999px;padding:4px}
-.real-seg button{border:0;background:transparent;color:inherit;padding:7px 14px;border-radius:999px;font-weight:700;cursor:pointer;white-space:nowrap}
+.real-seg button{border:0;background:transparent;color:inherit;padding:9px 14px;min-height:40px;border-radius:999px;font-weight:700;font-size:.88rem;cursor:pointer;white-space:nowrap}
 .real-seg button.active{background:#f59e0b;color:#111}
-.real-top .btn{padding:.5rem .9rem;font-size:.85rem;white-space:nowrap}
-.real-score{font-family:'JetBrains Mono',monospace;font-size:.8rem;margin-left:auto;white-space:nowrap}
+.real-top .btn{padding:.55rem .95rem;min-height:40px;font-size:.88rem;white-space:nowrap}
+.real-score{font-family:'JetBrains Mono',monospace;font-size:.86rem;font-weight:700;margin-left:auto;white-space:nowrap}
 .real-bar{height:7px;background:rgba(127,127,127,.2);border-radius:99px;overflow:hidden;margin-bottom:8px}
 .real-bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#22d3ee,#f59e0b);transition:width .5s}
 /* gabinete limitado pela altura da tela: cena + bandeja + feed visíveis sem rolar */
@@ -23,33 +23,41 @@ html.real-dragging,html.real-dragging body{overflow:hidden;overscroll-behavior:n
 /* peça instalada: imagem real, opaca, acima da placa, com sombra — e FICA */
 .real-piece{position:absolute;opacity:1;transform:translate(-50%,-50%) rotate(var(--rot,0deg)) scaleY(var(--sy,1));filter:drop-shadow(7px 11px 9px rgba(0,0,0,.75)) contrast(1.04);pointer-events:none;animation:realSeat .55s cubic-bezier(.2,1.5,.4,1)}
 @keyframes realSeat{0%{transform:translate(-50%,-78%) scale(1.22) rotate(var(--rot,0deg)) scaleY(var(--sy,1));opacity:.4}60%{transform:translate(-50%,-45%) scale(.97) rotate(var(--rot,0deg)) scaleY(var(--sy,1));opacity:1}100%{transform:translate(-50%,-50%) scale(1) rotate(var(--rot,0deg)) scaleY(var(--sy,1));opacity:1}}
-.real-piece-tag{display:none;position:absolute;transform:translate(-50%,0);z-index:11;background:rgba(5,10,18,.88);color:#bae6fd;border:1px solid rgba(34,211,238,.55);font:700 .58rem 'JetBrains Mono',monospace;letter-spacing:.04em;padding:2px 6px;border-radius:99px;white-space:nowrap;pointer-events:none;animation:realTag .5s .25s both}
+.real-piece-tag{display:block;position:absolute;transform:translate(-50%,-50%);z-index:11;background:rgba(5,10,18,.92);color:#bae6fd;border:1px solid rgba(34,211,238,.65);font:700 .68rem 'JetBrains Mono',monospace;letter-spacing:.03em;padding:3px 8px;border-radius:99px;white-space:nowrap;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.55);animation:realTag .5s .25s both}
+/* SSD/fonte/NVMe pretos sobre fundo preto: realce p/ não sumirem no shroud/placa */
+.real-piece[data-piece="ssd"],.real-piece[data-piece="fonte"]{filter:brightness(1.35) contrast(1.08) drop-shadow(7px 11px 9px rgba(0,0,0,.8)) drop-shadow(0 0 2px rgba(186,230,253,.45))}
+.real-piece[data-piece="nvme"],.real-piece[data-piece="hd"]{filter:brightness(1.16) contrast(1.06) drop-shadow(7px 11px 9px rgba(0,0,0,.8)) drop-shadow(0 0 2px rgba(186,230,253,.35))}
 @keyframes realTag{from{opacity:0;transform:translate(-50%,6px)}to{opacity:1;transform:translate(-50%,0)}}
 .real-cables{position:absolute;inset:0;width:100%;height:100%;z-index:10;pointer-events:none}
-.real-cables path{fill:none;stroke-linecap:round;filter:drop-shadow(3px 5px 4px rgba(0,0,0,.65))}
+.real-cables path{fill:none;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(1.5px 2.5px 2px rgba(0,0,0,.6))}
 .real-target{position:absolute;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;border:2px dashed rgba(34,211,238,0);background:transparent;cursor:pointer;z-index:12;padding:0;touch-action:none}
 .real-target::after{content:"";position:absolute;inset:17px;border-radius:50%;background:rgba(34,211,238,.9);box-shadow:0 0 0 0 rgba(34,211,238,.6);animation:realPulse 1.8s infinite}
 @keyframes realPulse{70%{box-shadow:0 0 0 14px rgba(34,211,238,0)}100%{box-shadow:0 0 0 0 rgba(34,211,238,0)}}
-.real-target .tag{position:absolute;bottom:105%;left:50%;transform:translateX(-50%);white-space:nowrap;background:#0b1220;color:#e0f2fe;font-size:.68rem;font-weight:700;padding:4px 8px;border-radius:7px;opacity:0;pointer-events:none;transition:.2s;border:1px solid rgba(34,211,238,.5);z-index:13}
-.real-target:hover .tag,.real-target:focus .tag,.real-target.hot .tag{opacity:1}
+.real-target .tag{position:absolute;white-space:nowrap;background:rgba(8,15,26,.94);color:#e0f2fe;font-size:.72rem;line-height:1.15;font-weight:700;padding:4px 8px;border-radius:8px;opacity:1;pointer-events:none;transition:.2s;border:1px solid rgba(34,211,238,.6);z-index:14;box-shadow:0 4px 12px rgba(0,0,0,.55)}
+.real-target.lab-up .tag{bottom:calc(100% + 3px);left:50%;transform:translateX(-50%)}
+.real-target.lab-down .tag{top:calc(100% + 3px);left:50%;transform:translateX(-50%)}
+.real-target.lab-left .tag{right:calc(100% + 3px);top:50%;transform:translateY(-50%)}
+.real-target.lab-right .tag{left:calc(100% + 3px);top:50%;transform:translateY(-50%)}
+.real-target:hover .tag,.real-target:focus .tag,.real-target.hot .tag{background:#f59e0b;color:#1c1202;border-color:transparent}
 .real-target.hot{border-color:#f59e0b;background:rgba(245,158,11,.2)}
 .real-target.small{width:38px;height:38px}
 .real-target.small::after{inset:14px}
-.real-plug{position:absolute;transform:translate(-50%,-50%);z-index:13;background:linear-gradient(145deg,#374151,#111827);color:#fde68a;border:2px solid #f59e0b;border-radius:9px;padding:3px 6px;font-size:.58rem;opacity:.92;font-weight:800;cursor:grab;box-shadow:0 8px 18px rgba(0,0,0,.6);touch-action:none;user-select:none;-webkit-user-select:none;white-space:nowrap}
+.real-plug{position:absolute;transform:translate(-50%,-50%);z-index:15;background:linear-gradient(145deg,#374151,#111827);color:#fde68a;border:2px solid #f59e0b;border-radius:10px;padding:6px 9px;font-size:.74rem;line-height:1.15;opacity:.97;font-weight:800;cursor:grab;box-shadow:0 8px 18px rgba(0,0,0,.6);touch-action:none;user-select:none;-webkit-user-select:none;white-space:nowrap}
+.real-plug.dragging{transform:translate(-50%,-165%) scale(1.06);z-index:17}
 .real-plug:active{cursor:grabbing}
-.real-plug.fitted{border-color:#34d399;color:#a7f3d0;cursor:default;pointer-events:none}
+.real-plug.fitted{border-color:#34d399;color:#a7f3d0;cursor:default;pointer-events:none;z-index:12}
 /* bandeja horizontal logo abaixo da cena, dentro do bloco sticky */
 .real-tray{display:flex;gap:9px;overflow-x:auto;padding:10px 2px 8px;scrollbar-width:thin;scroll-snap-type:x proximity}
 .real-card{position:relative;flex:0 0 96px;text-align:center;background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.03));border:1px solid rgba(127,127,127,.4);border-radius:15px;padding:7px 6px;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;transition:border-color .2s,box-shadow .2s;scroll-snap-align:start}
 .real-card:hover{border-color:#22d3ee}
 .real-card.sel{border-color:#f59e0b;box-shadow:0 0 0 2px rgba(245,158,11,.55)}
 .real-card img{width:100%;height:58px;object-fit:contain;filter:drop-shadow(4px 6px 6px rgba(0,0,0,.55));pointer-events:none}
-.real-card b{display:block;font-size:.7rem;margin-top:4px;line-height:1.2}
+.real-card b{display:block;font-size:.78rem;margin-top:4px;line-height:1.2}
 .real-card.done{opacity:.62;pointer-events:none;border-color:rgba(52,211,153,.6)}
-.real-card.done::after{content:"✓ no gabinete";position:absolute;top:5px;right:5px;background:#065f46;color:#a7f3d0;font:700 .56rem 'JetBrains Mono',monospace;padding:2px 6px;border-radius:99px}
+.real-card.done::after{content:"✓ no gabinete";position:absolute;top:5px;right:5px;background:#065f46;color:#a7f3d0;font:700 .66rem 'JetBrains Mono',monospace;padding:3px 7px;border-radius:99px}
 .real-ghost{position:fixed;z-index:999;pointer-events:none;transform:translate(-50%,-72%) rotate(-3deg);filter:drop-shadow(12px 20px 16px rgba(0,0,0,.65));transition:width .15s;will-change:left,top}
 .real-ghost.flying{transition:left .42s cubic-bezier(.2,.9,.3,1),top .42s cubic-bezier(.2,.9,.3,1),width .42s cubic-bezier(.2,.9,.3,1),transform .42s}
-.real-feed{border-left:4px solid #f59e0b;background:rgba(245,158,11,.09);padding:9px 13px;border-radius:0 12px 12px 0;line-height:1.45;font-size:.9rem;max-height:5.6em;overflow-y:auto}
+.real-feed{border-left:4px solid #f59e0b;background:rgba(245,158,11,.09);padding:9px 13px;border-radius:0 12px 12px 0;line-height:1.45;font-size:.94rem;max-height:5.6em;overflow-y:auto}
 .real-feed.shake{animation:realShake .4s}
 @keyframes realShake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .real-medal{text-align:center;font-size:1.05rem;font-weight:800;padding:8px}
@@ -61,7 +69,10 @@ html.real-dragging,html.real-dragging body{overflow:hidden;overscroll-behavior:n
  .real-card img{height:50px}
  .real-target{width:44px;height:44px}
  .real-feed{font-size:.85rem;max-height:4.6em}
- .real-piece-tag{font-size:.52rem;padding:1px 5px}
+ .real-piece-tag{font-size:.64rem;padding:2px 6px}
+ .real-target .tag{font-size:.68rem;padding:3px 6px}
+ .real-plug{font-size:.7rem;padding:4px 7px}
+ .real-score{font-size:.8rem}
 }
 @media(max-height:560px){.real-stage{width:min(100%,46vh)}.real-feed{max-height:3.4em}}
 @media(prefers-reduced-motion:reduce){
@@ -69,7 +80,5 @@ html.real-dragging,html.real-dragging body{overflow:hidden;overscroll-behavior:n
  .real-inner,.real-board,.real-ghost,.real-ghost.flying,.real-bar span{transition:none}
 }
 
-/* v12: só o alvo ativo mostra rótulo; plugue encaixado vira selo pequeno */
-.real-plug.fitted{font-size:.52rem;padding:2px 5px;opacity:.85}
-.real-target .tag{display:none}
-.real-target.hot .tag,.real-target.guide .tag{display:block}
+/* plugue encaixado vira selo ✓ pequeno (sem cobrir o conector); rótulo do alvo fica sempre visível */
+.real-plug.fitted{font-size:.7rem;line-height:1;padding:3px 6px;opacity:.95}
