@@ -374,20 +374,32 @@ function pickMatch(btn){
 $('#matchReset').addEventListener('click',renderMatch);
 renderMatch();
 
-/* ===== Mini-jogo: identificar conectores ===== */
+/* ===== Mini-jogo: identificar conectores (foto real) ===== */
+/* Coordenadas % calibradas sobre img/placa-mae-crop.jpg (recorte 740x940 da foto real) */
 const ID_TARGETS=[
-['conector de 24 pinos',717,155],['EPS 8 pinos da CPU',99,55],['slots DIMM de RAM',357,165],
-['slot PCIe x16',300,308],['slot M.2 NVMe',375,274],['portas SATA',661,279],
-['front panel',620,360],['chipset',565,150]
+['conector de 24 pinos',94,28,'Borda direita da placa: o conector mais largo, alimentação principal.'],
+['EPS 8 pinos da CPU',25,7.5,'Topo da placa, perto do socket: alimenta o processador. Não confundir com PCIe.'],
+['socket do processador',55,30,'Centro-superior: onde a CPU encaixa, alinhada pela marca, sem forçar.'],
+['slots DIMM de RAM',80,30,'Quatro slots verticais à direita do socket. Dois pentes: A2 + B2.'],
+['dissipador do slot M.2 NVMe',42,51,'A placa longa acima do PCIe x16 cobre o SSD NVMe, sem cabo.'],
+['slot PCIe x16',40,57,'Slot longo reforçado onde entra a placa de vídeo, com trava na ponta.'],
+['portas SATA',69,94,'Borda inferior: ligam SSD/HD SATA à placa pelo cabo de dados.'],
+['front panel',48,94,'Fileira de pininhos na borda inferior: power, reset e LEDs do gabinete.']
 ];
-let idStep=0,idErrors=0;
+let idStep=0,idErrors=0,idZoomed=false;
+function setIdZoom(on,x,y){
+  idZoomed=on;const z=$('#identifyZoom');
+  z.style.transformOrigin=(x??50)+'% '+(y??50)+'%';
+  z.classList.toggle('zoomed',on);
+  $('#idZoomBtn').textContent=on?'🔍 Voltar':'🔍 Zoom';
+}
 function renderIdentify(){
-  idStep=0;idErrors=0;
+  idStep=0;idErrors=0;setIdZoom(false);
   $('#idDots').innerHTML=shuffle(ID_TARGETS.map((t,i)=>i)).map((ti,n)=>{
-    const t=ID_TARGETS[ti];
-    return `<g class="hot-dot" data-i="${ti}"><circle cx="${t[1]}" cy="${t[2]}" r="17"/><text x="${t[1]}" y="${t[2]+4}" text-anchor="middle">${n+1}</text></g>`;
+    const t=ID_TARGETS[ti],edge=t[1]>82?' label-left':(t[1]<18?' label-right':'');
+    return `<button type="button" class="hot-dot${edge}" data-i="${ti}" style="left:${t[1]}%;top:${t[2]}%" aria-label="Ponto ${n+1}"><span class="hot-num">${n+1}</span><span class="hot-label">${t[0]}</span></button>`;
   }).join('');
-  document.querySelectorAll('.hot-dot').forEach(d=>d.addEventListener('click',()=>pickId(d)));
+  document.querySelectorAll('.hot-dot').forEach(d=>d.addEventListener('click',e=>{e.stopPropagation();pickId(d)}));
   updateIdPrompt();
 }
 function updateIdPrompt(){
@@ -397,9 +409,11 @@ function updateIdPrompt(){
 function pickId(dot){
   if(idStep>=8||dot.classList.contains('found'))return;
   const feed=$('#idFeed');feed.hidden=false;
+  const t=ID_TARGETS[+dot.dataset.i];
   if(+dot.dataset.i===idStep){
     dot.classList.add('found');idStep++;
-    feed.innerHTML=idStep===8?`<b>✓ Identificou os 8 conectores</b> com ${idErrors} erro(s). Isso é leitura de placa-mãe de técnico.`:'<b>✓ Achou.</b> Próximo conector…';
+    setIdZoom(true,t[1],t[2]);
+    feed.innerHTML=`<b>✓ ${t[0]}.</b> ${t[3]}${idStep===8?` <b>Identificou os 8 conectores</b> com ${idErrors} erro(s). Isso é leitura de placa-mãe de técnico.`:' Toque em 🔍 Voltar e ache o próximo.'}`;
     dica(feed.innerHTML,'acerto');
   }else{
     idErrors++;dot.classList.add('shaking');setTimeout(()=>dot.classList.remove('shaking'),500);
@@ -408,6 +422,12 @@ function pickId(dot){
   }
   updateIdPrompt();
 }
+$('#idZoomBtn').addEventListener('click',()=>setIdZoom(!idZoomed,50,50));
+$('#identifyBox').addEventListener('click',e=>{
+  const r=$('#identifyBox').getBoundingClientRect();
+  const x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100;
+  if(!idZoomed)setIdZoom(true,x,y);
+});
 $('#idReset').addEventListener('click',renderIdentify);
 renderIdentify();
 })();

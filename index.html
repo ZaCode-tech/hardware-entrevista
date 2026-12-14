@@ -9,12 +9,13 @@
 <script>try{var t=localStorage.getItem('hw-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: light)').matches)document.documentElement.dataset.theme='light'}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=4">
-<link rel="stylesheet" href="interativo.css?v=4">
-<link rel="stylesheet" href="professor.css?v=4">
-<link rel="stylesheet" href="realista.css?v=4">
-<link rel="stylesheet" href="efeitos.css?v=4">
-<link rel="stylesheet" href="motionsites.css?v=4">
+<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="interativo.css?v=6">
+<link rel="stylesheet" href="professor.css?v=6">
+<link rel="stylesheet" href="realista.css?v=6">
+<link rel="stylesheet" href="efeitos.css?v=6">
+<link rel="stylesheet" href="motionsites.css?v=6">
+<link rel="stylesheet" href="minerados.css?v=6">
 </head>
 <body>
 <div class="progress-bar" id="readProgress"></div>
@@ -31,7 +32,7 @@
     <div class="hero-bg" aria-hidden="true"><img src="img/hero-placa-mae.jpg" alt="" onerror="this.remove()"></div>
     <div class="hero-inner reveal">
       <p class="eyebrow">ENTREVISTA AMANHÃ · MONTAGEM E MANUTENÇÃO</p>
-      <h1>Monte, diagnostique<br>e <em>explique</em> como técnico.</h1>
+      <h1>Arraste. <img class="hero-piece" src="img/gpu-real.png" alt="placa de vídeo real"> Encaixe.<br><em>Ligue.</em></h1>
       <p class="hero-sub">Placa-mãe, AMD × Intel, RAM, placa de vídeo, fonte, conectores, BIOS e diagnóstico — lições curtas, exercícios de bancada, perguntas com resposta modelo e quiz com correção.</p>
       <div class="hero-cta">
         <a class="btn primary" href="#entrevista">Treinar entrevista →</a>
@@ -83,7 +84,7 @@
       <div class="real-bar"><span id="realBar"></span></div>
       <div class="real-stage" id="realStage"><div class="real-inner" id="realInner">
         <img class="real-case" src="img/gabinete-real.jpg" alt="Gabinete aberto">
-        <img class="real-board" id="realBoard" src="img/placa-mae-real.png?v=4" alt="Placa-mãe">
+        <img class="real-board" id="realBoard" src="img/placa-mae-real.png?v=6" alt="Placa-mãe">
         <svg class="real-cables" id="realCables" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
       </div></div>
       <div class="real-tray" id="realTray" aria-label="Peças reais para instalar"></div>
@@ -298,21 +299,12 @@
     <div class="panel reveal" style="margin-top:1rem">
       <div class="quiz-top"><span class="mono">IDENTIFIQUE NA PLACA</span><span class="mono" id="idScore">0/8</span></div>
       <h3 id="idPrompt">Clique em: conector de 24 pinos</h3>
-      <div class="scene-box identify-box">
-      <svg viewBox="0 0 800 420" role="img" aria-label="Placa-mãe para identificar conectores">
-        <rect x="30" y="30" width="740" height="360" rx="18" fill="url(#pcbG)" stroke="#14b8a6" stroke-width="2"/>
-        <rect x="30" y="30" width="740" height="360" rx="18" fill="url(#traces)"/>
-        <rect x="110" y="80" width="130" height="130" rx="10" fill="url(#metalG)"/><rect x="140" y="110" width="70" height="70" rx="6" fill="#1e293b"/>
-        <g fill="#111827" stroke="#a78bfa" stroke-width="2"><rect x="300" y="70" width="30" height="190" rx="5"/><rect x="342" y="70" width="30" height="190" rx="5"/><rect x="384" y="70" width="30" height="190" rx="5"/><rect x="426" y="70" width="30" height="190" rx="5"/></g>
-        <rect x="90" y="300" width="430" height="16" rx="8" fill="#0ea5e9"/>
-        <rect x="300" y="262" width="150" height="24" rx="5" fill="#0f172a" stroke="#34d399" stroke-width="2"/>
-        <rect x="700" y="80" width="34" height="150" rx="6" fill="#f8fafc"/>
-        <rect x="70" y="44" width="58" height="22" rx="5" fill="#fbbf24"/>
-        <g fill="#38bdf8"><rect x="640" y="270" width="42" height="18" rx="4"/><rect x="640" y="296" width="42" height="18" rx="4"/></g>
-        <rect x="560" y="350" width="120" height="20" rx="4" fill="#312e81" stroke="#818cf8"/>
-        <rect x="520" y="120" width="90" height="60" rx="8" fill="#0b2a35" stroke="#2dd4bf"/>
-        <g id="idDots"></g>
-      </svg>
+      <div class="identify-box" id="identifyBox">
+        <div class="identify-zoom" id="identifyZoom">
+          <img class="identify-photo" src="img/placa-mae-crop.jpg" alt="Foto real de placa-mãe ATX vista de cima: socket, slots de RAM, PCIe, M.2 e conectores" draggable="false">
+          <div id="idDots"></div>
+        </div>
+        <button class="identify-lupa" id="idZoomBtn" type="button" aria-label="Ampliar foto da placa">🔍 Zoom</button>
       </div>
       <p class="quiz-feed" id="idFeed" hidden></p>
       <div class="row-btns"><button class="btn ghost" id="idReset">Reiniciar identificação ↺</button></div>
@@ -459,11 +451,12 @@
 </footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-<script src="script.js?v=4"></script>
-<script src="interativo.js?v=4"></script>
-<script src="professor.js?v=4"></script>
-<script src="realista.js?v=4"></script>
-<script src="efeitos.js?v=4"></script>
-<script src="motionsites.js?v=4"></script>
+<script src="script.js?v=6"></script>
+<script src="interativo.js?v=6"></script>
+<script src="professor.js?v=6"></script>
+<script src="realista.js?v=6"></script>
+<script src="efeitos.js?v=6"></script>
+<script src="motionsites.js?v=6"></script>
+<script src="minerados.js?v=6"></script>
 </body>
 </html>
